@@ -329,6 +329,36 @@ bookkeeper would.
    and it stays after the claim is reimbursed. Do not amend the claim to
    clear it (qunei-nz-gst §3).
 
+## 14. Locked periods
+
+1. The briefing's `entity.locked_through` is the last day of the ledger's
+   closed books, or null when nothing is locked. No entry dated on or
+   before it can be posted, staged or approved, by anyone, and a call
+   that tries is refused with `period.locked`.
+2. Date new work after the lock. A transaction that really belongs in the
+   locked period (a bill found late, a bank line from last quarter) is
+   the human's call: tell them the date it belongs to and that the
+   period is closed, and ask whether to record it in the first open day
+   or have the period unlocked.
+3. To correct an entry inside the locked period, use §3's tools with a
+   date in an open period: `reverse_entry` with an open `date`, or
+   `amend_entry` with a replacement dated in an open period. The entry
+   being corrected may sit anywhere; only the new entries need an open
+   date.
+4. Never look for another way in, and never ask the human for a
+   workaround. Only a person can unlock, on the ledger's Period lock page
+   in Qunei, with a reason. Say so, and leave it to them.
+5. `close_period` closes a period: it moves the lock forward to a date
+   that has passed, and never back. Call it only when the human asks to
+   close the month, quarter or year. It refuses while drafts dated in the
+   period wait (`period.drafts-waiting` names them: approve, re-date or
+   discard them first), and it lists any uncoded bank-feed lines in the
+   period as `warnings`, which cannot be coded once it is locked. Read
+   those out before or after closing, so the human decides.
+6. `locked_through: "unreadable"` means the lock itself could not be read
+   and every write is refused until it is repaired. Tell the human;
+   nothing a tool call does will fix it.
+
 See qunei-conventions for how learned rules get recorded and consulted,
 qunei-onboard for setting up a new entity from scratch, qunei-nz-gst for
 the GST-registered net-split convention and the return it feeds, and

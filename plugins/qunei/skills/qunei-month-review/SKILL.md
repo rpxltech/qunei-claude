@@ -8,7 +8,8 @@ description: Use for a month-end or periodic review of a Qunei entity's books �
 A periodic health check over an entity's books: scan for posting
 oddities, sweep stale drafts, and compare this period's P&L to the prior
 one. This skill only reads and appends open items — it never posts,
-stages, or approves anything.
+stages, or approves anything. Its one other write, closing the period
+once the review is clean, happens only when the human asks for it (§7).
 
 ## 1. Start with a briefing
 
@@ -177,7 +178,27 @@ stages, or approves anything.
    matter this period, not a dump of every line you looked at. Lead with
    anything that looks like a real error over normal variance.
 
-This skill is read-only except for `append_open_item` — never call
+## 7. Close the period, when the human asks
+
+1. A clean review is the natural moment to lock the books, so the period
+   cannot change underneath what was reviewed. Offer it in one line at
+   the end of §6's summary ("Close the books through 31 October?"), and
+   call `close_period` only when the human says yes. Never close on your
+   own initiative, and never while a finding from §2 to §5c is still
+   open.
+2. `through` is the period end the review covered. The briefing's
+   `entity.locked_through` says what is already locked: closing an
+   earlier date is refused, and only a person can move the lock back
+   (qunei-bookkeeping §14).
+3. A `period.drafts-waiting` refusal names drafts dated in the period:
+   §4's stale drafts, usually. Report them; approving or discarding them
+   is the human's call through qunei-bookkeeping, not this skill's.
+4. Read out the result's `warnings`: uncoded bank-feed lines dated in the
+   period, which cannot be coded once it is locked. Each is a finding for
+   §6 if the human did not already know of it.
+
+This skill is read-only except for `append_open_item`, and `close_period`
+when the human asks for it (§7) — never call
 `post_entries`, `stage_drafts`, `approve_drafts`, `amend_entry`,
 `reverse_entry`, `configure_nz_gst`, `file_gst_return`,
 `configure_us_tax`, or `pin_us_tax_workpaper` from here. See
