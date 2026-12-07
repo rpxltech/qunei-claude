@@ -59,6 +59,16 @@ skill explains how to use that memory well.
    deciding when a document has accumulated enough dead rules to warrant
    a rewrite) is a human call, not something this skill automates.
 
+## 5. A convention can also become a bank rule
+
+Where `add_bank_rule` is listed (bank rules are on for the workspace), a
+payee-to-account convention that came from bank-feed lines can also become a
+bank rule, so Qunei drafts those lines after each sync. Offer it, and call
+`add_bank_rule` only on the person's yes (see qunei-bank-feeds §11, which
+shows `matches_now` first). When you add both the convention and the rule, say
+so, so the person knows the rule is a separate record that can be retired with
+`retire_bank_rule` without touching the convention.
+
 See qunei-bookkeeping for when account resolution should consult this
 document, and qunei-onboard for seeding the first conventions on a new
 entity.

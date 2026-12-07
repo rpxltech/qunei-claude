@@ -175,3 +175,32 @@ assistant (`"assistant"`) made it, and is null before the first one.
 
 See qunei-bookkeeping for the session rules and correction discipline this
 skill builds on, and qunei-code-statement for the coding loop.
+
+## 11. Qunei's drafts and bank rules
+
+On a workspace where `add_bank_rule`, `list_bank_rules` and `retire_bank_rule`
+are listed, Qunei drafts the lines it recognises after each sync: from firm
+rules the person has set, from an open invoice a payment exactly settles, and
+from how the same payee was coded before. Nothing is posted; a person still
+approves every draft. Where those tools are not listed, none of this applies.
+1. Read `draft` on every `get_feed_items` row (`id`, `by` and `why`). A row
+   with a `draft` is already covered by a waiting draft, so never stage that
+   line again; review the draft instead. The briefing's `feeds` section
+   carries `rule_drafts_waiting` when there are some.
+2. Review Qunei's drafts with the person like any others (`list_drafts`; a
+   draft Qunei made carries `why`, which says what it recognised). Approve on
+   the person's word, as always. Fix a wrong one with `update_draft`, or let it
+   go with `discard_draft`. A discarded line is then yours to code in the
+   usual way, and Qunei will not draft it again.
+3. When the person states a standing coding ("HARBOUR STORAGE is always
+   rent"), offer to save it with `add_bank_rule`, and show them its
+   `matches_now` (how many lines the next run would draft, a few examples, and
+   `clashes_with`) before they rely on it. The rule takes effect at the next
+   sync, not now.
+4. Use `action: "leave"` for a payee that must always be asked about: Qunei
+   will never draft those lines, and past coding is not copied for them.
+5. A `rule_clash` on a feed row (for example `["R1", "R2"]`) means two active
+   rules disagree about that line. Ask the person which one to keep, then
+   retire the other with `retire_bank_rule` (the id comes from
+   `list_bank_rules`). Until then, code that line yourself.
+6. Rules never post. They only make drafts, and the person approves each one.
