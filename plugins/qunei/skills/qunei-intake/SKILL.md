@@ -58,12 +58,11 @@ way, with `get_feed_items` — everything else in this skill exists for
    download), `"text"` (a small CSV or text file, already quoted in
    `content:` — nothing to download either), or `"none"` (every PDF,
    and any oversized file — link only).
-2. For `"none"`, fetch the bytes yourself and read them:
-   `curl -sS -o <ulid>.pdf "<download.url>"`, then open the saved file
-   with whatever this session's host gives you to read a file with —
-   Claude Code's file tools, Cowork's file viewer, whichever one this
-   session is actually running in. Both hosts work the same two-step
-   way.
+2. For `"none"`, fetch the bytes yourself and read them: save the file
+   at `download.url` as `<ulid>.pdf`, then read the saved file with
+   whatever this session's host gives you to read a file with — Claude
+   Code's file tools, Cowork's file viewer, whichever one this session
+   is actually running in. Both hosts work the same two-step way.
 3. A `download.url` is always present, even when the bytes also came
    back inline — useful if the human wants the original file, not just
    what you read from it.

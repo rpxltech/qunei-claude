@@ -299,9 +299,9 @@ Ask through all of these before calling anything:
 4. When the human wants a copy of their books, in any billing state,
    `export_entity` returns a ten-minute link to a zip of the whole
    ledger: the plain-text journal, every document with its history, and
-   every attachment. Save it where they ask (for example
-   `curl -o <filename> '<url>'`) or give the link to them alone; it
-   needs no sign-in, so treat it like a password. The Download link on
+   every attachment. Save the zip from the link where they ask, or give
+   the link to them alone; it needs no sign-in, so treat it like a
+   password. The Download link on
    their workspace page gives the same zip.
 5. Connection facts worth relaying when they come up: completing a
    password reset disconnects every assistant connected by signing in,

@@ -398,8 +398,7 @@ as many times, in as many formats, as anyone asks.
 2. The link works for ten minutes for whoever holds it and needs no
    sign-in. Give it to the person only, never put it in an email to the
    customer, and call again for a fresh one when it has expired. In
-   Claude Code or Cowork you may save the file for them
-   (`curl -o <filename> '<url>'`).
+   Claude Code or Cowork you may save the file from the link for them.
 3. If you can draft the email (an email connector), draft it to the
    customer's address on record, with the number, total and due date as
    `get_invoice` states them and the payment instructions exactly as
