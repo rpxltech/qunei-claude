@@ -359,6 +359,56 @@ bookkeeper would.
    and every write is refused until it is repaired. Tell the human;
    nothing a tool call does will fix it.
 
+## 15. Bills, and paying them
+
+1. A bill is a supplier's invoice that has not been paid yet. Record it
+   as a balanced entry like any purchase: the expense (or asset) lines
+   with their tax codes, the GST line, and a credit to a liability
+   account (Accounts Payable). Put these tags on the Accounts Payable
+   line: `supplier:<slug>` (the supplier, lower case with hyphens, the
+   same kind of slug as a customer), `bill:<ref>` (the supplier's own
+   invoice number), and optionally `due:YYYY-MM-DD` (the date it is
+   due). Tagging the expense line with the same supplier and bill as
+   well is harmless.
+
+       2026-12-02 Bill 4471 from Patel Plumbing
+         Expenses:Repairs              400.00  tax:gst-standard
+         Liabilities:GST                60.00
+         Liabilities:Accounts-Payable  -460.00  supplier:patel-plumbing bill:4471 due:2026-12-20
+
+2. One bill per entry. An entry that names two bills, or a bill and an
+   expense claim, is held back from the GST return and listed as a
+   problem (`bill-entry-mixed`) until it is split into one entry per
+   bill. Recording a bill and its payment in the same entry is fine.
+3. If the `supplier`, `bill`, `due` or `batch` tags are refused as
+   unknown dimensions, the ledger has not been set up for payments yet.
+   Run `configure_payments` first, then stage the entry again. Do not
+   work around the refusal by leaving the tags off.
+4. To pay bills, call `list_payables` to see what is owed (open bills
+   and approved expense claims, with anything whose shape is off listed
+   under `problems`), then `prepare_payment_batch` with the bills the
+   human chose. A batch is a bank file. A person downloads it on the
+   batch page in Qunei and uploads it to their bank. No money moves from
+   Qunei, and you cannot download the file yourself. The payments tools
+   never show a payee's bank account number in full: they show only the
+   bank's name and the last three digits, and the person types the
+   number on the Payments page. A line from the bank feed can still
+   carry the other party's account number as their bank reports it, and
+   `get_feed_items` shows it. Never copy such a number into an entry, a
+   memo, a draft, a note or a convention. If anyone pastes a full account
+   number into the conversation, do not repeat it, and tell them to
+   enter it on the Payments page instead.
+5. A bank-feed line that pays a downloaded batch is never coded by
+   hand. Qunei drafts it, or the person uses "Match a bank line" on the
+   batch page. `list_payment_batches` shows which batches are waiting to
+   be matched. If you code such a line yourself, the bill stays open
+   and the next batch can pay it a second time.
+6. A payment the bank bounces is undone with `reverse_entry` on the
+   payment entry, never by crediting the bill again by hand. A bill
+   that `list_payables` flags is fixed with `amend_entry` (§3).
+7. On the GST return, a bill's GST on the payments basis counts when the
+   bill is paid (qunei-nz-gst §3). Do not move GST by hand to match.
+
 See qunei-conventions for how learned rules get recorded and consulted,
 qunei-onboard for setting up a new entity from scratch, qunei-nz-gst for
 the GST-registered net-split convention and the return it feeds, and

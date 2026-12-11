@@ -127,7 +127,15 @@ stage it at all.
    `source: "akahu:<akahu_id>"` (§5 decides that), with the statement's
    own `evidence` string on that entry as `doc:`, or folded into the
    batch's `source_doc:`.
-4. Once an entry carries an `inbox:` source, `list_inbox_items`
+4. A supplier's invoice that has not been paid is a bill, not a bank
+   payment. Stage it as a bill (qunei-bookkeeping §15): the expense and
+   GST lines, and a credit to Accounts Payable tagged `supplier:<slug>`
+   and `bill:<ref>`, with `due:YYYY-MM-DD` when the invoice shows a due
+   date. Do not code it against the bank account. When the bank line
+   that pays it arrives, that is a separate entry, and if the bill was
+   in a downloaded payment batch Qunei drafts that entry itself. A
+   receipt for something already paid stays an ordinary expense.
+5. Once an entry carries an `inbox:` source, `list_inbox_items`
    reports that item handled — status is a live join against posted
    sources, not a flag anything clears by hand.
 

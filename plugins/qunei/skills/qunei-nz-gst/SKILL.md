@@ -105,10 +105,28 @@ are already in effect — read that first if you haven't.
      bank moves only in a separate entry when the person is reimbursed.
      So expect this warning on a claim's entry, on either basis; it
      stays after the claim is reimbursed, and the claim must not be
-     amended to clear it.
+     amended to clear it. A bill (qunei-bookkeeping §15) is the same
+     kind of entry: it credits Accounts Payable with no bank leg until
+     it is paid, so expect the warning on it too and do not amend the
+     bill to clear it.
    - `unknown-invoice-payment` — a receipt tagged `invoice:<number>`
      names a number no issued invoice matches: check the number, or
      `amend_entry` a mis-tagged receipt.
+   - `bill-entry-mixed`: an entry holds two bills, or a bill and an
+     expense claim. Its GST is held back from the return until it is
+     split: `amend_entry` it into one entry per bill (qunei-bookkeeping
+     §15).
+   - `unknown-bill-payment`: a payment names a `bill:` that no bill
+     entry matches: check the supplier and bill reference, or
+     `amend_entry` the mis-tagged payment.
+   - `bill-overpaid`: a bill's payments come to more than the bill.
+     Its GST is claimed once, up to what the bill came to, and the
+     warning names the payments. Check for a payment recorded twice
+     (a batch's payment approved and the same payment also recorded
+     by hand or from its bank line), or a bill paid by hand after its
+     batch was sent. `reverse_entry` the extra payment if it never
+     happened; if the supplier really was paid twice, ask them for the
+     money back.
    - `gst-account-residual` — the GST account's actual movement this
      period doesn't match what the return computed; carries a signed
      `amount` to reconcile against. Three legitimate, non-bug causes:
@@ -117,11 +135,21 @@ are already in effect — read that first if you haven't.
      payments basis, a period containing an invoice ISSUE entry
      legitimately shows one too, because that entry's own GST-account
      leg posts at issue while the payments-basis boxes wait for the
-     money to move — accrual timing, not an error; and on the invoice
+     money to move: accrual timing, not an error. A bill behaves the
+     same way: on the payments basis, a bill recorded but not yet paid,
+     or recorded and paid in the same period, shows
+     `gst-account-residual` just as an invoice does; and on the invoice
      basis, a residual of a few cents can also arise from per-line vs
      grouped-posting rounding (an invoice's charged GST is rounded per
      line, while the return recomputes per grouped revenue posting) —
      legitimate, not an error. Anything else, `amend_entry`.
+   Bills and the payments basis: when the ledger has been set up for
+   payments (`configure_payments`), a bill's GST counts when the bill
+   is paid, in proportion to what is paid (half the bill paid, half its
+   GST counts). On the invoice basis nothing changes: a bill's GST
+   counts on its date. Bills recorded before payments were set up, and
+   bills moved from Xero, keep the old treatment, so do not expect them
+   to follow this rule.
    Re-code every genuine mistake via `amend_entry` (qunei-bookkeeping
    §3's replace-never-patch rule) and preview again until the list is
    either empty or fully explained to the human.
