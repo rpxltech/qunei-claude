@@ -65,10 +65,12 @@ Connect button.
    page. If every connection is rejected the call refuses
    `feed.token-rejected` naming the page.
 5. `get_feed_items` lists uncoded items, oldest first, each resolved to its
-   `ledger_account` and carrying the bank's enrichment where present. It
-   answers in batches (`limit`, at most 200). While `next_after` is not
-   null, more uncoded items follow: pass it back as `after` for the next
-   batch. An item stays uncoded until its entry is posted or approved, so
+   `ledger_account` and carrying the bank's enrichment where present.
+   `other_account` is the other party's bank account in short form, its
+   bank and last digits (such as `ANZ ...194-00`). Qunei never shows it in
+   full. It answers in batches (`limit`, at most 200). While `next_after`
+   is not null, more uncoded items follow: pass it back as `after` for the
+   next batch. An item stays uncoded until its entry is posted or approved, so
    items with staged drafts keep appearing; page on with `after` rather
    than staging them again.
 6. Code every item exactly as qunei-code-statement codes any other
@@ -196,7 +198,10 @@ approves every draft. Where those tools are not listed, none of this applies.
    rent"), offer to save it with `add_bank_rule`, and show them its
    `matches_now` (how many lines the next run would draft, a few examples, and
    `clashes_with`) before they rely on it. The rule takes effect at the next
-   sync, not now.
+   sync, not now. To make a rule for one payee's account, pass the short
+   `other_account` a feed line shows; Qunei finds the full number on the
+   ledger's own bank lines. If two accounts share that short form, it is
+   refused: make the rule from `text` instead.
 4. Use `action: "leave"` for a payee that must always be asked about: Qunei
    will never draft those lines, and past coding is not copied for them.
 5. A `rule_clash` on a feed row (for example `["R1", "R2"]`) means two active
