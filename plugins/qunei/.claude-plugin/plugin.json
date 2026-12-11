@@ -2,11 +2,10 @@
   "name": "qunei",
   "displayName": "Qunei",
   "description": "Keep your books in Qunei from Claude: code bank statements into drafts you approve, email invoices to customers, track budgets and expense claims, and see reports.",
-  "version": "2026.12.12.2",
+  "version": "2026.12.12.3",
   "author": {
     "name": "Qunei",
-    "url": "https://qunei.ai",
-    "email": "hello@qunei.ai"
+    "url": "https://qunei.ai"
   },
   "homepage": "https://qunei.ai",
   "repository": "https://github.com/rpxltech/qunei-claude",

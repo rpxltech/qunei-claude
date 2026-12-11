@@ -28,8 +28,8 @@ are already in effect — read that first if you haven't.
    this pack computes wrong in a way that won't be obvious until it
    disagrees with what was actually filed with Inland Revenue.
 3. `configure_nz_gst` also seeds the three canonical tax codes
-   (`gst-standard` at 15%, `gst-zero`, `gst-exempt`) into tax-codes.txt
-   if they aren't already declared — a no-op on `nz-company` (which
+   (`gst-standard` at 15%, `gst-zero`, `gst-exempt`) into the ledger's
+   tax codes if they aren't already declared — a no-op on `nz-company` (which
    ships them), additive on `global` (which doesn't) — each defaulting
    to the matching return role (`standard`/`zero-rated`/`exempt`). An
    entity-specific extra code (an import-GST code, say) needs its own
@@ -91,7 +91,7 @@ are already in effect — read that first if you haven't.
      coding the GST-inclusive total as if it were the net, with no
      split line.
    - `unmapped-code` — the tagged code has no role declared in this
-     pack's config (or vanished from tax-codes.txt after posting):
+     pack's config (or vanished from the ledger's tax codes after posting):
      give it a role with `configure_nz_gst`, or `amend_entry` to
      re-tag the posting with the right code.
    - `unexpected-side` — a `tax` tag landed on a liability or equity

@@ -213,8 +213,8 @@ ledger visible, omitting `entity:` is fine everywhere.
    still forwards to it), run `configure_intake` with `rotate: true`.
    The old address stops working at once; tell the human to update
    any forwarding rules.
-3. `senders` limits who may send: full addresses
-   (`billing@supplier.co.nz`) or whole domains (`@supplier.co.nz`).
+3. `senders` limits who may send: full email addresses, or whole
+   domains, each written as `@` followed by the domain.
    Mail from anyone else is dropped without a trace in the inbox, so
    suggest a list only when unwanted mail is a real problem.
    `senders: []` opens it to everyone again. The list checks only the

@@ -13,7 +13,7 @@ then execute it exactly as confirmed.
 
 ## 1. Where you are: the hosted arrival
 
-1. Qunei is hosted and self-serve. The human signed up at qunei.ai,
+1. Qunei is hosted and self-serve. The human signed up on Qunei's website,
    verified their email, and brought you in one of four ways: the
    Qunei plugin (Claude on a paid plan, or Claude Code), which
    carries these skills and the connection; Qunei added as a custom
@@ -47,7 +47,7 @@ then execute it exactly as confirmed.
    Setting up a ledger needs full access. If `init_entity` or another
    setup call is refused with `token.scope-denied`, say so plainly and
    ask the human to connect you again with full access: a new token
-   chosen as Full access on the workspace page or /app/connect, or Full
+   chosen as Full access on the workspace page or Qunei's Connect page, or Full
    access on the consent screen when they sign you in. Continue once
    they have.
 5. In ChatGPT, say this once the ledger is set up: ChatGPT does not ask
@@ -200,8 +200,8 @@ Ask through all of these before calling anything:
    `append_open_item` — do not silently proceed as if it matches, and
    do not invent a settings-editing call that doesn't exist.
 3. If you're running in local mode (§11) with filesystem access to this
-   ledger's `documents/` folder, you may also tell the human they can
-   hand-edit `settings.txt` themselves — it's plain `key value` lines,
+   ledger's documents folder, you may also tell the human they can
+   hand-edit the ledger's settings file themselves — it's plain `key value` lines,
    the same format the template shipped (e.g. `currency AUD`). You never
    write this file yourself; only the human edits it, and only after you
    tell them how. Once they say they've made the change, re-run
@@ -305,7 +305,7 @@ Ask through all of these before calling anything:
    their workspace page gives the same zip.
 5. Connection facts worth relaying when they come up: completing a
    password reset disconnects every assistant connected by signing in,
-   claude.ai, Cowork and ChatGPT alike (the human must reconnect and
+   the Claude app, Cowork and ChatGPT alike (the human must reconnect and
    re-consent there), while agent personal access
    tokens keep working. The workspace page lists the assistants
    connected by signing in and disconnects any one of them without a
@@ -315,13 +315,13 @@ Ask through all of these before calling anything:
 
 ## 11. Local mode: the secondary path
 
-Qunei also runs local-first: `bin/qunei-connect` installs the skills
-and a stdio MCP server over a filesystem substrate, no hosted account
-involved. The interview, plan, and execution above apply verbatim
+Qunei also runs local-first, with no hosted account involved: Qunei's
+own repository sets up the skills and a stdio MCP server over a
+filesystem substrate. The interview, plan, and execution above apply verbatim
 there. The differences: `invite_user` and `archive_entity` are
 hosted-only and refuse gracefully in local mode, billing does not
-exist, and §6.3's `settings.txt` hand-edit is available because the
-human actually has the files.
+exist, and §6.3's hand edit of the ledger's settings file is available
+because the human actually has the files.
 
 See qunei-bookkeeping for session discipline once the ledger exists,
 qunei-conventions for adding more payee rules after this session ends,

@@ -27,7 +27,7 @@ return: Qunei files nothing (§8). Say so whenever you hand one over.
    after the last pinned one, oldest first), `next_due` (§7) and, only
    when nothing can be pinned or dated, `problem`: the pack cannot serve
    the ledger (§1.2), a pinned workpaper cannot be read (§4.4), or
-   `us-tax.txt` itself cannot be read. In that last case `form` and
+   the pack's own settings document cannot be read. In that last case `form` and
    `method` are null too, and every tool in the pack, `configure_us_tax`
    included, refuses with the error that names the document, since no
    tool writes over a document it cannot read: tell the human. A year

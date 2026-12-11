@@ -172,8 +172,8 @@ as many times, in as many formats, as anyone asks.
    - The document must be fully self-contained: no `<script>`, no
      `@import`, no CSS escape sequence, and no `http:` or `https:`
      reference anywhere in it — the bare scheme is enough to refuse it,
-     no `//` required, so even `https:qunei.ai` in a footer note is
-     caught. A logo or custom font is a quoted `data:` URI —
+     no `//` required, so even a bare `https:` before a host name in a
+     footer note is caught. A logo or custom font is a quoted `data:` URI —
      `url("data:image/png;base64,...")` in CSS, or
      `src="data:image/svg+xml;base64,..."` on an `<img>` — never a
      linked file. An SVG logo works this same way, as a

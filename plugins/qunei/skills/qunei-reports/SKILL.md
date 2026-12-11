@@ -624,7 +624,7 @@ it renders what the query tools return, this session, every time.
    own metadata is what usually needs a hand: strip the `<metadata>`
    block, any `sodipodi:namedview` element, and the comments — an
    editor's "created with" comment carries its home page as a plain
-   `http://` URL and is refused for it. A quick clean-and-retry beats
+   web address and is refused for it. A quick clean-and-retry beats
    guessing which line the refusal meant.
 7. Embedded fonts come only from files the human supplies. Never fetch a
    face, never embed one the human has not licensed for this, and never
@@ -752,7 +752,7 @@ dashboard is offered the same choice on the page itself.
    for lines, and the kit's heading, body and numeric fonts, with
    tabular figures. Where the kit leaves a field unset, use the value
    the dashboard file template ships with (the appendix at the end of
-   this skill), which mirrors qunei.ai.
+   this skill), which mirrors Qunei's website.
    Keep it light like the report, unless the human asks for dark.
 6. **A file instead of an artifact.** For a client that only writes
    files, copy the dashboard file template from the appendix at the end

@@ -3,8 +3,8 @@
 Qunei keeps your books, and Claude does the bookkeeping. This plugin
 brings Qunei into Claude in one install: Qunei’s skills for setting up a
 ledger, coding bank statements, month-end reviews, GST and reports, and
-the connection to your Qunei workspace. Nothing is posted to your books
-until you approve it.
+the connection to your Qunei workspace. Bank statement lines wait as
+drafts until you approve them.
 
 ## Get started in Claude
 

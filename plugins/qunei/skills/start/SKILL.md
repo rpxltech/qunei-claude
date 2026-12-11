@@ -31,9 +31,10 @@ Call `get_briefing` before you say anything else.
   - Chat or Cowork:
     1. In Claude, open **Customize**, then **Plugins**, and select **Qunei**.
     2. Open Qunei’s **Connectors** tab. If Qunei shows **Not added**, add it, or on a Team or Enterprise plan ask an owner to add it. Then click **Connect**, sign in to Qunei and approve access to your workspace.
-  - Claude Code: To sign in, type **/mcp**, choose **plugin:qunei:qunei** and sign in to Qunei in your browser.
-  - No Qunei account yet: they start at https://qunei.ai, verify their email
-    address, then connect as above.
+  - Claude Code: To sign in, open Claude Code’s list of MCP servers, choose **plugin:qunei:qunei** and sign in to Qunei in your browser.
+  - No Qunei account yet: they start one on Qunei’s website, which the
+    plugin’s listing links to, verify their email address, then connect
+    as above.
 
   Then ask them to say hi again, in a new chat if they are in Claude.
 - **`entity.unknown`, saying no ledgers are visible:** a fresh workspace.

@@ -26,8 +26,8 @@ a pasted PDF or CSV statement — that is qunei-code-statement's own §1-2.
 ## 2. Connecting is a web act, not a tool
 
 You cannot connect a bank from this chat, and you must never ask a human for
-an Akahu token. Connecting happens on the Bank feeds page at
-`/app/bank_feeds`: the person reads what Qunei will do with the access,
+an Akahu token. Connecting happens on Qunei's Bank feeds page: the
+person reads what Qunei will do with the access,
 presses Connect, signs in at their bank through Akahu, chooses the accounts
 to share, and lands back on the page. Send them there with that sentence.
 Then `get_bank_feed_status` shows their connection with its accounts.
@@ -83,7 +83,8 @@ stored token and account list, keeping who and when. With no `email` it
 disconnects the caller's own connection; the billing owner may name another
 user's email. It works on a lapsed workspace. Mappings and links are kept, so
 a reconnect resumes. If Akahu cannot confirm (`feed.revoke-unconfirmed`),
-nothing changed: try again shortly, or the person revokes at my.akahu.nz.
+nothing changed: try again shortly, or the person revokes it in their own
+Akahu account.
 Transactions already landed stay in the books: they are the ledger's records.
 
 ## 5. The trust rule
@@ -111,8 +112,8 @@ on its merits and move on.
    the sync recognises it, counts it in `skipped` and never lands it
    twice. Two genuine identical charges on one day still both land. If two
    uncoded items still look like one transaction landed twice, code only
-   one and tell the person, who can ask Qunei (hello@qunei.ai) to set the
-   other aside.
+   one and tell the person, who can ask Qunei's support to set the other
+   aside.
 
 ## 7. Lag, history, and the banks
 
