@@ -95,8 +95,8 @@ return: Qunei files nothing (§8). Say so whenever you hand one over.
      royalties are `gross-receipts` (line 1). Other royalties are
      `royalty-income`, on Schedule E.
    - **Mortgage interest.** Without a Form 1098, for example when
-     seller-financed, book it to `Expenses:Interest-Other` (line 16b), an
-     account the template already has.
+     seller-financed, book it to `Expenses:Interest-Other` (line 16c from
+     2026, line 16b in 2025), an account the template already has.
    - **The owner's own retirement contributions and health insurance.**
      The owner's own contributions to a SEP, SIMPLE or solo 401(k) plan,
      or any plan that covers the owner, and the owner's own health
@@ -126,6 +126,18 @@ return: Qunei files nothing (§8). Say so whenever you hand one over.
        line 9 to the mileage amount, plus parking fees and tolls:
        business parking and tolls are booked to `Expenses:Car-Truck`, so
        it is the difference from what that account holds.
+     - **Loan interest, on either method:** interest on a loan taken to
+       buy the vehicle is booked to `Expenses:Interest-Vehicle`
+       (`interest-vehicle`, line 16b), not to `Expenses:Car-Truck`, and
+       stays deductible with the standard mileage rate. For a vehicle
+       also used personally, only the business share is deductible here:
+       take the personal share out by a negative `interest-vehicle`
+       adjustment with a memo, the amount the human's or their
+       preparer's (the preparer may claim it on the owner's own Schedule
+       1-A). A ledger made before the account existed may have booked
+       this interest to `Expenses:Interest-Other`: with the human's yes,
+       add the account (qunei-bookkeeping §2) and map it to
+       `interest-vehicle`.
    - **Amortization.** It belongs in Part V: map it to
      `other-deductions`, and never to `depreciation`.
    - **Home-use costs.** Never code them to Part II accounts. The home
@@ -369,8 +381,8 @@ return: Qunei files nothing (§8). Say so whenever you hand one over.
    ships. The message names the latest catalog there is. A year earlier
    than the pack's first catalog has none at all, and is refused the same
    way on the preview too.
-3. The briefing lists such a year anyway. From January 2027, for
-   example, the year ending December 31, 2026 has ended and is on the
+3. The briefing lists such a year anyway. From January 2028, for
+   example, the year ending December 31, 2027 has ended and is on the
    briefing's `unpinned`, yet `pin_us_tax_workpaper` refuses it as
    provisional until its own catalog ships; so does every later ended
    year, each until its own. Say so: the year is waiting on the forms,
