@@ -87,6 +87,12 @@ just read in §3 — or an email's own `from` and `subject` — settle it.
 What you decide here fixes which source form §6 uses, and whether you
 stage it at all.
 
+A payroll provider's pay-run report, payroll journal or payroll GL
+export is neither a receipt nor a statement: qunei-payroll stages it,
+one entry per pay run with this item's `inbox:<ulid>` source
+(`inbox:<ulid>:L<n>` for each run when the item holds several), and
+dismisses a second copy of a pay run already recorded.
+
 ## 5. The cross-channel duplicate check, before staging any statement line
 
 1. A statement line can name a transaction that already arrived a

@@ -37,6 +37,9 @@ bookkeeper would.
    confirmation before you call it.
 3. When this resolves into a stable, reusable rule, record it — see
    qunei-conventions.
+4. Payroll accounts and pay runs follow qunei-payroll: one entry per
+   pay run from the provider's report, with net pay to a wages payable
+   account, never straight to the bank.
 
 ## 3. Corrections replace; they never patch
 
