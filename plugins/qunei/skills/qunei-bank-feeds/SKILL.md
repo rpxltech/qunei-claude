@@ -51,7 +51,7 @@ Connect button.
 3. `configure_bank_feeds` maps each Akahu account id to an existing ledger
    account of type asset or liability, and sets a `feed_start` date per
    account — typically the books-migration date. A `feed_start` is REQUIRED
-   for every mapped account. Mapping an account also links the ledger to the
+   for every mapped account. Mapping an account also ties the ledger to the
    connection that holds it; an id no active connection holds is refused
    (`feed.account-unavailable`) — send the person to connect first. Additive
    overlay; there is no unmap operation.
@@ -81,7 +81,7 @@ Connect button.
 `disconnect_bank_feed` revokes Qunei's access at Akahu first, then clears the
 stored token and account list, keeping who and when. With no `email` it
 disconnects the caller's own connection; the billing owner may name another
-user's email. It works on a lapsed workspace. Mappings and links are kept, so
+user's email. It works on a lapsed workspace. Mappings, and which ledgers each account feeds, are kept, so
 a reconnect resumes. If Akahu cannot confirm (`feed.revoke-unconfirmed`),
 nothing changed: try again shortly, or the person revokes it in their own
 Akahu account.
@@ -98,12 +98,12 @@ on its merits and move on.
 ## 6. Source tag discipline, and the correction story
 
 1. Every entry staged from a feed item MUST carry `source:
-   "akahu:<akahu_id>"` — that item's own `akahu_id`, verbatim. This is the
+   "akahu:[akahu_id]"` — that item's own `akahu_id`, verbatim. This is the
    dedup key: a second attempt at the same id is refused
    (`entry.duplicate-source`).
 2. Once coded, an item stops appearing in `get_feed_items` for good. Find a
    mis-coded one again with `find_entries` (filter `source:
-   "akahu:<akahu_id>"`) or `get_entry`.
+   "akahu:[akahu_id]"`) or `get_entry`.
 3. Correct it with `amend_entry`; the replacement must NOT repeat the source
    tag. The item does not reappear afterwards.
 4. Akahu sometimes sends a transaction again under a new `akahu_id`, for
@@ -125,7 +125,7 @@ on its merits and move on.
 3. Business accounts at the big four are only partly reachable through
    regulated open banking until 1 June 2027. ANZ and ASB business accounts
    authorise through the bank's phone app under the PERSON's own login, not
-   credentials issued to the business; ASB and BNZ may need the bank to link
+   credentials issued to the business; ASB and BNZ may need the bank to attach
    business accounts to that personal login first; multi-signatory accounts
    are out; a company credit card can be shared only by its holder. Kiwibank
    supports every business account. When a person cannot see their business

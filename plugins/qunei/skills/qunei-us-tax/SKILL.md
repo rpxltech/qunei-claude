@@ -150,7 +150,7 @@ return: Qunei files nothing (§8). Say so whenever you hand one over.
    combined rate for each (state, county and city together, as the
    customer pays it). Never guess a rate.
 2. Declare each with `configure_us_tax`'s `sales_tax`, a list of `{code,
-   rate, account}`: `code` is `sales-tax` or `sales-tax-<place>`, as
+   rate, account}`: `code` is `sales-tax` or `sales-tax-[place]`, as
    `sales-tax-ny`; `rate` is a decimal string from 0 up to but not
    including 1, as `"0.08875"` for 8.875%, never a JSON number;
    `account` is a liability account, `Liabilities:Sales-Tax-Payable`
@@ -314,7 +314,7 @@ return: Qunei files nothing (§8). Say so whenever you hand one over.
    payment is left out: it is the liability it always was, never income.
    An unpaid invoice never becomes income.
 3. A payment counts only through its receivable posting tagged
-   `invoice:<number>`: what `record_invoice_payment` writes, and what
+   `invoice:[number]`: what `record_invoice_payment` writes, and what
    qunei-code-statement §3 says to write for a customer receipt on a
    statement. A receipt coded to receivables without the tag settles no
    invoice, so its income is never counted.

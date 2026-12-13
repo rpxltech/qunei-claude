@@ -32,9 +32,9 @@ Call `get_briefing` before you say anything else.
     1. In Claude, open **Customize**, then **Plugins**, and select **Qunei**.
     2. Open Qunei’s **Connectors** tab. If Qunei shows **Not added**, add it, or on a Team or Enterprise plan ask an owner to add it. Then click **Connect**, sign in to Qunei and approve access to your workspace.
   - Claude Code: To sign in, open Claude Code’s list of MCP servers, choose **plugin:qunei:qunei** and sign in to Qunei in your browser.
-  - No Qunei account yet: they start one on Qunei’s website, which the
-    plugin’s listing links to, verify their email address, then connect
-    as above.
+  - No Qunei account yet: they sign up with Qunei online (the plugin’s
+    listing shows where), verify their email address, then connect as
+    above.
 
   Then ask them to say hi again, in a new chat if they are in Claude.
 - **`entity.unknown`, saying no ledgers are visible:** a fresh workspace.
@@ -170,7 +170,7 @@ nothing without the yes.
      the return they named, and `method` together.
    - `sales_tax`, one `{code, rate}` for each place, as
      `[{"code": "sales-tax-ny", "rate": "0.08875"}]`. The code is
-     `sales-tax` or `sales-tax-<place>`, and the rate is the combined
+     `sales-tax` or `sales-tax-[place]`, and the rate is the combined
      rate as a decimal string, never a JSON number. A US ledger declares
      its sales tax here, not with `append_convention` as item 4 does for
      other countries, unless no code can be declared yet (below).

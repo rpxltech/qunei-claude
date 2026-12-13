@@ -26,12 +26,13 @@ Nothing in it runs on your computer. When you use it, Claude sends Qunei
 what you ask it to record or look up, including the statements and
 documents you share for that, and only after you sign in to Qunei. When
 you ask Claude to read a document you sent to Qunei, or to save a copy
-of your books, Claude saves the file from a ten-minute link that Qunei
-gives it, then reads or keeps it, and never runs it.
+of your books, Claude fetches the file from a signed address that Qunei
+gives it, good for ten minutes. It reads or keeps the file, and
+never runs it.
 
 ## Help
 
-Qunei’s support, privacy policy and terms are linked from this plugin’s
+Qunei’s support, privacy policy and terms are on this plugin’s
 listing. A person reads every message sent to Qunei’s support.
 
 This plugin is generated from Qunei’s own source and published by

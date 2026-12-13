@@ -109,7 +109,7 @@ are already in effect — read that first if you haven't.
      kind of entry: it credits Accounts Payable with no bank leg until
      it is paid, so expect the warning on it too and do not amend the
      bill to clear it.
-   - `unknown-invoice-payment` — a receipt tagged `invoice:<number>`
+   - `unknown-invoice-payment` — a receipt tagged `invoice:[number]`
      names a number no issued invoice matches: check the number, or
      `amend_entry` a mis-tagged receipt.
    - `bill-entry-mixed`: an entry holds two bills, or a bill and an

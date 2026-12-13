@@ -37,7 +37,7 @@ their own) and approves the drafts.
 
 ## 3. Match payees, then accounts
 
-1. For each transaction, check the payee against `conventions.md` first.
+1. For each transaction, check the payee against the ledger's conventions first.
    A match gives you the account directly.
 2. No convention match? Look for an account whose name or purpose
    plausibly fits, from the real `list_accounts` result — never one
@@ -47,7 +47,7 @@ their own) and approves the drafts.
 4. Before coding a customer receipt to an income account by the
    convention check in step 1, check whether it matches an open invoice:
    call `list_invoices` for that customer. A match is coded to the AR
-   account instead — tagged `invoice:<number>` and `customer:<slug>`,
+   account instead — tagged `invoice:[number]` and `customer:[slug]`,
    never straight to income, since the invoice's own issuing entry
    already recognized that revenue. See qunei-invoicing for what happens
    next once it's tagged this way.
@@ -88,7 +88,7 @@ their own) and approves the drafts.
    to the sales tax liability account with no tag, and the rest to
    income. Only the `tax:` tag needs a declared code: where the ledger
    declares the code for the sale's place (qunei-us-tax §2), the income
-   line is tagged `tax:<code>` and the tax goes to that code's liability
+   line is tagged `tax:[code]` and the tax goes to that code's liability
    account; where it declares none, the split stands all the same,
    untagged, to `Liabilities:Sales-Tax-Payable`, at the rate the human
    gives. A 217.75 deposit at 8.875% stages as −200.00 to income (tagged
@@ -167,7 +167,7 @@ their own) and approves the drafts.
 
 1. Call `approve_drafts` with the ids the human approved.
 2. For each payee the human confirmed a NEW stable convention for (one
-   not already in conventions.md), call `append_convention` — one call
+   not already in the conventions), call `append_convention` — one call
    per convention, per qunei-conventions. Describe them as §1 says.
 3. For every UNKNOWN or question left unresolved, call
    `append_open_item` — qunei-bookkeeping's end-of-session rule, applied
@@ -200,7 +200,7 @@ their own) and approves the drafts.
    where present. Match payees against these exactly as §3 matches a
    statement line's printed payee — conventions apply identically; a feed
    item is not a different kind of transaction.
-3. Stage each entry with `source: "akahu:<akahu_id>"` from that item,
+3. Stage each entry with `source: "akahu:[akahu_id]"` from that item,
    verbatim, in place of a `source_doc` reference — there's no statement
    filename for a feed batch, and this tag is what qunei-bookkeeping §7.2's
    traceability rule means here. See qunei-bank-feeds for why the tag is
@@ -229,13 +229,13 @@ their own) and approves the drafts.
 
 1. An inbox item (qunei-intake) replaces the pasted PDF of §1-2, not
    the rest of this skill: `get_inbox_item` gives you the bytes
-   instead of the human pasting them — a download link for a PDF, or
+   instead of the human pasting them — a signed address to fetch a PDF from, or
    the CSV itself already sitting in `content` — then apply §3 onward
    exactly as written.
-2. The per-line source `inbox:<ulid>:L<n>` (`n` the line's 1-based
+2. The per-line source `inbox:[ulid]:L[n]` (`n` the line's 1-based
    position, in document order) is what `source_doc` alone could never
    be for a pasted statement: a real dedup key, one per line, on every
-   entry this batch stages — the same role `akahu:<akahu_id>` plays
+   entry this batch stages — the same role `akahu:[akahu_id]` plays
    for a feed item (§9).
 3. The item's own `evidence` string is this batch's `source_doc` —
    pass it once, for the whole `stage_drafts` call, in place of a

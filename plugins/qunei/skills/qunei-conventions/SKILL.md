@@ -5,7 +5,7 @@ description: Use when a coding decision reveals a stable, reusable rule for a Qu
 
 # Qunei Conventions
 
-Memory discipline for an entity's `conventions.md`: the append-only
+Memory discipline for an entity's conventions document: the append-only
 record of standing decisions a bookkeeper has already made, so the same
 judgment call isn't re-litigated every session. The server enforces
 append-only (there is no edit or delete tool for this document); this
@@ -15,7 +15,7 @@ skill explains how to use that memory well.
 
 1. Before deciding how to categorize a transaction, check whether the
    entity already has a rule for it. `get_briefing` includes a capped
-   view of `conventions.md`; call `read_conventions` directly when you
+   view of the conventions; call `read_conventions` directly when you
    need the full, untruncated text (the briefing marks its copy
    `truncated: true` when it was cut).
 2. If a matching rule exists, follow it. Do not re-derive a categorization
@@ -40,7 +40,7 @@ skill explains how to use that memory well.
 ## 3. Conflicts go to the human
 
 1. If a current transaction's evidence contradicts a rule already in
-   `conventions.md`, that is a conflict, not an update you resolve on
+   the conventions, that is a conflict, not an update you resolve on
    your own. Surface it to the human and ask which one governs.
 2. Never silently override a standing convention because the current
    case looks like an exception. Exceptions are exactly what get lost
@@ -49,13 +49,13 @@ skill explains how to use that memory well.
 ## 4. Never rewrite history
 
 1. There is no tool to edit or delete a convention line, and that is
-   intentional — `conventions.md` is a record of what was decided and
+   intentional — the conventions document is a record of what was decided and
    when, not just what's currently true.
 2. A correction to an old rule is a NEW line that supersedes the old one
    (e.g. "Payee 'Acme Freight' now → account Expenses:Logistics,
    supersedes 2026-01-10 entry"), appended via `append_convention`, not
    an edit to the original.
-3. Flag superseded lines to the human — curating `conventions.md` (e.g.
+3. Flag superseded lines to the human — curating the conventions (e.g.
    deciding when a document has accumulated enough dead rules to warrant
    a rewrite) is a human call, not something this skill automates.
 

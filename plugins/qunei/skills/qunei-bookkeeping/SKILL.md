@@ -18,9 +18,9 @@ bookkeeper would.
    qunei-onboard governs, and briefing comes after `init_entity`. It
    returns the entity's currency, books, and posting policy; pending
    drafts and recent posting activity; and a capped view of
-   `conventions.md` and `open-items.md` (8KB each, marked
+   the ledger's conventions and open items (8KB each, marked
    `truncated: true` when cut — see qunei-conventions / `read_conventions`
-   for `conventions.md`'s full text).
+   for the conventions in full).
 2. Treat its `hints` array as live instructions, not decoration — it is
    the server itself restating "briefing first" and "respect the posting
    policy" for entities that skip this skill.
@@ -121,7 +121,7 @@ bookkeeper would.
    never gross-coded as one tax-inclusive figure. A convention that says
    the entity is not registered means amounts are recorded gross, with
    no tax tags.
-2. Tag the net posting itself with `tax:<code>`; the tax-account line
+2. Tag the net posting itself with `tax:[code]`; the tax-account line
    stays untagged. See qunei-nz-gst for the full worked example, which
    lines get tagged, and which never do; qunei-code-statement §4 gives
    the tax fraction at each rate.
@@ -237,10 +237,11 @@ bookkeeper would.
    itself. It never posts, approves, corrects, issues, voids, files,
    configures, invites, syncs or dismisses inbox items.
 3. When your drafts are ready, call `request_approval` with the ledger.
-   Qunei emails the human a link to that ledger's drafts page, where they
-   sign in and approve or discard each draft. Tell the human you have
-   asked. Never paste an approval link or ask them to approve in the
-   chat: approval happens on Qunei's page, outside this conversation.
+   Qunei emails the human, pointing them to that ledger's drafts page,
+   where they sign in and approve or discard each draft. Tell the human
+   you have asked. Never ask them to approve in the chat, and never
+   offer a way to approve from here: approval happens on Qunei's page,
+   outside this conversation.
 4. `request_approval` emails at most once an hour per connection and
    ledger. A request inside the hour succeeds with `emailed: false` and
    says when the last email went; the page already lists every waiting
@@ -293,7 +294,7 @@ bookkeeper would.
    what was paid. One payment for several claims is one posting of the
    total. It pays their oldest approved claims first, and the person sees
    each claim as paid, part paid or not yet paid.
-5. `role.claims-only` means the person has expense claims only on that
+5. A claims-only role refusal means the person has expense claims only on that
    ledger: `list_expense_claims`, `submit_expense_claim` and
    `withdraw_expense_claim` work for them, and every other tool is refused.
    It is the rule working; do not try other tools for them. They see only
@@ -368,8 +369,8 @@ bookkeeper would.
    as a balanced entry like any purchase: the expense (or asset) lines
    with their tax codes, the GST line, and a credit to a liability
    account (Accounts Payable). Put these tags on the Accounts Payable
-   line: `supplier:<slug>` (the supplier, lower case with hyphens, the
-   same kind of slug as a customer), `bill:<ref>` (the supplier's own
+   line: `supplier:[slug]` (the supplier, lower case with hyphens, the
+   same kind of slug as a customer), `bill:[ref]` (the supplier's own
    invoice number), and optionally `due:YYYY-MM-DD` (the date it is
    due). Tagging the expense line with the same supplier and bill as
    well is harmless.
@@ -390,9 +391,9 @@ bookkeeper would.
 4. To pay bills, call `list_payables` to see what is owed (open bills
    and approved expense claims, with anything whose shape is off listed
    under `problems`), then `prepare_payment_batch` with the bills the
-   human chose. A batch is a bank file. A person downloads it on the
+   human chose. A batch is a bank file. A person saves it from the
    batch page in Qunei and uploads it to their bank. No money moves from
-   Qunei, and you cannot download the file yourself. The payments tools
+   Qunei, and you cannot fetch the file yourself. The payments tools
    never show a payee's bank account number in full: they show only the
    bank's name and the last three digits, and the person types the
    number on the Payments page. A line from the bank feed can still
@@ -401,7 +402,7 @@ bookkeeper would.
    memo, a draft, a note or a convention. If anyone pastes a full account
    number into the conversation, do not repeat it, and tell them to
    enter it on the Payments page instead.
-5. A bank-feed line that pays a downloaded batch is never coded by
+5. A bank-feed line that pays a saved batch is never coded by
    hand. Qunei drafts it, or the person uses "Match a bank line" on the
    batch page. `list_payment_batches` shows which batches are waiting to
    be matched. If you code such a line yourself, the bill stays open

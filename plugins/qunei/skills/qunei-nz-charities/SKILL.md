@@ -127,7 +127,7 @@ assumes qunei-bookkeeping's session rules are in effect.
    lent to others is `loans-made`; money borrowed from people or bodies
    other than a lender is `loans-from-others`; money held for someone
    else is `held-for-others`.
-6. Restricted funds are tagged as they are coded (`fund:<name>`), and
+6. Restricted funds are tagged as they are coded (`fund:[name]`), and
    reported with `profit_and_loss` and its `tags` filter, or a budget
    with a filter (qunei-reports). A fund's money still appears in the
    statements' categories.
@@ -140,9 +140,9 @@ assumes qunei-bookkeeping's session rules are in effect.
    send every paragraph to keep. Send one paragraph per list item, with no
    line breaks and no markdown inside it: a value with a line break is
    refused and nothing is saved, and the report prints the words as plain
-   text, so markdown prints as typed. In `policies`, the first `" | "` in a
-   policy separates its title from its text, so an untitled policy cannot
-   contain `" | "`.
+   text, so markdown prints as typed. In `policies`, the first vertical
+   bar with a space on each side separates a policy's title from its
+   text, so an untitled policy cannot contain one.
 2. Write only what the person tells you, or what last year's report
    says and they confirm. Never invent an achievement, a measure, a
    figure or a related party. If a part is unknown, leave it out and say

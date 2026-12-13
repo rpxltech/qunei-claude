@@ -13,7 +13,7 @@ then execute it exactly as confirmed.
 
 ## 1. Where you are: the hosted arrival
 
-1. Qunei is hosted and self-serve. The human signed up on Qunei's website,
+1. Qunei is hosted and self-serve. The human signed up with Qunei online,
    verified their email, and brought you in one of four ways: the
    Qunei plugin (Claude on a paid plan, or Claude Code), which
    carries these skills and the connection; Qunei added as a custom
@@ -138,7 +138,7 @@ Ask through all of these before calling anything:
      for its taxes, `cash` or `accrual` (`us-sole-prop` starts on `cash`:
      confirm it, never assume it), and whether it collects sales tax, in
      which places and at what combined rate for each. Each place becomes
-     a code `sales-tax-<place>`, declared with `configure_us_tax`'s
+     a code `sales-tax-[place]`, declared with `configure_us_tax`'s
      `sales_tax` once the setup below is confirmed and done. The rest of
      that conversation belongs to qunei-us-tax, not here.
 
@@ -245,9 +245,9 @@ Ask through all of these before calling anything:
    them, and the invitee gets nothing until they press Send invitation
    on Qunei's Users page (`confirm_url` in your response). Tell the
    human that, and never say the invite has gone out. Once sent, the
-   accept link goes only to the invitee's inbox and expires in 7 days;
-   your response never carries it, so don't promise the human a link to
-   forward.
+   invitation to accept goes only to the invitee's inbox and expires in
+   7 days; your response never carries it, so don't promise the human
+   anything to forward.
 5. Interview before inviting, §2's manners: which ledgers, which role
    on each, confirmed back before the call. An accountant usually
    starts as `viewer`; upgrade to `member` when they actually keep the
@@ -284,7 +284,7 @@ Ask through all of these before calling anything:
    every successful write carries a `billing_warning` key naming the
    deadline writes stop at. Relay it to the human once, clearly, and
    keep working; don't repeat the warning on every call.
-3. After lapse, write tools refuse with `billing.read-only`, and the
+3. After lapse, write tools refuse because billing is read-only, and the
    refusal names the recovery: the billing Portal on the dashboard.
    Reads, reports, `clone_entity` and `export_entity` keep working
    forever — nobody is ever locked out of their own books. Creating a
@@ -297,12 +297,11 @@ Ask through all of these before calling anything:
    ledger is read-only until the workspace subscribes; relay it, and
    point the billing owner at Subscribe on the dashboard's billing card.
 4. When the human wants a copy of their books, in any billing state,
-   `export_entity` returns a ten-minute link to a zip of the whole
-   ledger: the plain-text journal, every document with its history, and
-   every attachment. Save the zip from the link where they ask, or give
-   the link to them alone; it needs no sign-in, so treat it like a
-   password. The Download link on
-   their workspace page gives the same zip.
+   `export_entity` returns a signed address, good for ten minutes, for a
+   zip of the whole ledger: the plain-text journal, every document with
+   its history, and every attachment. Save the zip where they ask, or
+   give the address to them alone; it needs no sign-in, so treat it
+   like a password. Their workspace page gives the same zip.
 5. Connection facts worth relaying when they come up: completing a
    password reset disconnects every assistant connected by signing in,
    the Claude app, Cowork and ChatGPT alike (the human must reconnect and

@@ -159,7 +159,7 @@ once the review is clean, happens only when the human asks for it (§7).
    to report.
 3. Add the briefing's own calendar facts: `us_tax.unpinned` (ended years
    still to pin, one of which may be refused as provisional until its
-   forms ship, qunei-us-tax §6) and `us_tax.next_due`, where an overdue
+   forms ship, qunei-us-tax §6) and the US tax section's `next_due`, where an overdue
    date is the one that matters most, and its `problem` when it carries
    one.
 4. Fold the results into §6's write-up: an unmapped account, a meals

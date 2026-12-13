@@ -77,7 +77,7 @@ it renders what the query tools return, this session, every time.
    flip it.
 4. Then print the `subtotals` block, by name, in the order the payload
    carries them: `gross_profit`, `total_income`, `total_expenses`,
-   `income_tax`, `net_profit_before_tax`, `net_profit` on a P&L;
+   `income_tax`, `net_profit_before_tax`, `net_profit` on a profit and loss statement;
    `total_assets`, `total_liabilities`, `net_assets`, `total_equity` on
    a balance sheet. Each one is the sum of the SECTION TOTALS on its own
    side of the page — `total_income` of the credit-side sections
@@ -461,43 +461,48 @@ it renders what the query tools return, this session, every time.
    every violation at once as `template.invalid`, so fix all of them and
    resubmit the complete document. There is no partial apply to build
    on.
-4. What a valid template holds to:
-   - The six required tokens, each present at least once and free to
-     repeat: `{{BRAND_NAME}}`, `{{REPORT_TITLE}}`, `{{PERIOD_LINE}}`,
-     `{{BASIS_LINE}}`, `{{REPORT_BODY}}`, `{{PREPARED_LINE}}`.
-   - `{{BRAND_LOGO}}` and `{{FOOTER_LINE}}` are optional — use either
-     any number of times, or leave it out. A ledger with no brand kit
-     has neither, which is why they are not required.
+4. What a valid template holds to. `update_report_template`'s own
+   description names every token exactly, and `get_report_template`
+   shows them in place: keep every token the current template uses,
+   exactly as it is written there, and read the set from those two tools
+   rather than from memory. In short:
+   - Six required tokens (the brand name, report title, period line,
+     basis line, report body and prepared line), each present at least
+     once and free to repeat.
+   - Two optional tokens, the logo and the footer line: use either any
+     number of times, or leave it out. A ledger with no brand kit has
+     neither, which is why they are not required.
    - Every token sits in ordinary text content: never in an attribute,
-     a tag name, a `<style>` block, or an HTML comment.
-   - The document is fully self-contained: no `<script>`, no `@import`,
-     and no `http:`, `https:` or protocol-relative `//` reference
-     anywhere in it. A logo or a font is a quoted `data:` URI. Elements,
-     attributes and CSS functions are allowlisted, and a refusal names
-     the one it caught.
-   - No BACKSLASH anywhere in the CSS, in any position — not only in a
-     `url()`. The rule is the character, not the construct, because a
-     CSS escape can rebuild a scheme after any scanner has looked
-     (`url("\68 ttp:...")`), so `content: "\201C"` is refused as
-     squarely as that is. Write the character itself instead.
+     a tag name, a style block, or a comment.
+   - The document is fully self-contained: no scripts, no imported
+     stylesheets, and no reference to anything outside the document. A
+     logo or a font is embedded in the document as base64 data.
+     Elements, attributes and CSS functions are allowlisted, and a
+     refusal names the one it caught.
+   - No BACKSLASH anywhere in the CSS, in any position. The rule is the
+     character, not the construct, because a CSS escape can rebuild a
+     forbidden reference after any scanner has looked, so an escaped
+     quotation mark in generated content is refused as squarely as
+     anything else. Write the character itself instead.
    - 256KB, checked first and alone: an oversized document is refused
      for its size before anything else in this list is looked at.
 
    qunei-invoicing §4.4 carries the long form of these rules; the gate
-   is the same one, reading the report vocabulary above in place of the
+   is the same one, reading the report vocabulary in place of the
    invoice one.
-5. Keep a `<head>` whose first tag is `<meta charset="utf-8">`. Every
-   render splices a server-written `<style id="brand">` block in
-   immediately after that meta tag — or immediately after `<head>` when
-   there is none — and an embedded font runs to hundreds of kilobytes of
-   base64, enough to push a charset declaration past the window a
-   browser reads to sniff a saved file's encoding.
+5. Keep the head's first element the declaration that the page is
+   UTF-8, as the default template has it. Every render splices a
+   server-written brand style block in immediately after that
+   declaration, or at the very start of the head when there is none,
+   and an embedded font runs to hundreds of kilobytes of base64, enough
+   to push a later declaration past the window a browser reads to sniff
+   a saved file's encoding.
 6. The template owns the PAGE, never the STATEMENT. Masthead,
-   typography, page furniture and print rules are yours;
-   `{{REPORT_BODY}}` arrives as one complete
-   `<table class="statement statement-…">` the server already built, so
-   a template declares no rows, columns or section structure of its own.
-   The body is restyled by writing CSS against the classes it carries.
+   typography, page furniture and print rules are yours; the report
+   body token arrives as one complete statement table the server
+   already built, so a template declares no rows, columns or section
+   structure of its own. The body is restyled by writing CSS against
+   the classes it carries.
 7. That class vocabulary is the whole styling surface, and the only
    classes a body will ever carry — the server refuses any other, so a
    rule written for an invented name like `.total-row` matches nothing,
@@ -535,15 +540,15 @@ it renders what the query tools return, this session, every time.
      past. A failed reconciliation and a negative figure are findings,
      not decoration.
 8. Colour and type belong to the brand kit (§10), not to the template.
-   The injected block defines `--brand-ink`, `--brand-paper`,
-   `--brand-primary`, `--brand-accent`, `--brand-muted`, `--brand-rule`,
-   `--brand-font-heading`, `--brand-font-body` and
-   `--brand-font-numeric` on every render, whether or not this ledger
-   has a kit — an unset field falls back to a built-in value. Write the
-   chrome against those variables rather than hardcoding a hex code, and
-   a later `update_brand_kit` rebrands every report with no template
-   edit at all. The block lands ahead of the template's own CSS, so a
-   rule the template declares later still wins where it needs to.
+   The injected block defines the ink, paper, primary, accent, muted and
+   rule colours and the heading, body and numeric fonts on every render,
+   whether or not this ledger has a kit; an unset field falls back to a
+   built-in value. `update_report_template`'s description names each
+   one, and the default template shows them in use. Write the chrome
+   against those names rather than hardcoding a hex code, and a later
+   `update_brand_kit` rebrands every report with no template edit at
+   all. The block lands ahead of the template's own CSS, so a rule the
+   template declares later still wins where it needs to.
 9. Resubmitting the default document does not turn customization off: it
    pins a frozen copy of the default as the ledger's own template,
    `source` reading `"custom"` from then on, because documents have no
@@ -571,8 +576,8 @@ it renders what the query tools return, this session, every time.
    logo is set and how big it is, and you cannot read one back out —
    which is also why §10.8's merge semantics matter.
 3. Start by reading whatever the human actually has: logo files, a brand
-   guidelines PDF or docx, a stylesheet or CSS variables, a website, a
-   deck. Pull typed values out of it — six hex colours, the heading and
+   guidelines PDF or Word file, a stylesheet, pages the human shares
+   from their own site, a deck. Pull typed values out of it — six hex colours, the heading and
    body faces, the name as it should print, a footer line — and note
    which of them the material genuinely settles and which you inferred.
 4. CONFIRM the palette and the type with the human BEFORE writing
@@ -588,43 +593,44 @@ it renders what the query tools return, this session, every time.
      is configured, else the ledger slug.
    - `colour_ink`, `colour_paper`, `colour_primary`, `colour_accent`,
      `colour_muted`, `colour_rule` — six hex digits with a leading `#`
-     (`#a04e26`). No named colours, no `rgb()`, no `var()`.
+     (`#a04e26`). No named colours and no colour functions.
    - `font_heading`, `font_body`, `font_numeric` — CSS font stacks of
      letters, digits, spaces, commas, quotes and hyphens, at most 200
      characters each (`Georgia, "Times New Roman", serif`).
-   - `font_file_heading`, `font_file_body`, `font_file_numeric` —
-     `data:font/woff2;base64,…` URIs, at most 200KB decoded each.
-   - `logo` — a `data:image/svg+xml;base64,…` or
-     `data:image/png;base64,…` URI, at most 128KB decoded.
+   - `font_file_heading`, `font_file_body`, `font_file_numeric` — a
+     woff2 font as base64 data with its media type in front, at most
+     200KB decoded each.
+   - `logo` — an SVG or PNG image as base64 data with its media type in
+     front, at most 128KB decoded.
    - `footer` — one line at the foot of every report, at most 200
-     characters. It is text, not markup: a `{{TOKEN}}` written here
+     characters. It is text, not markup: a template token written here
      prints literally and is never substituted.
 6. The logo is converted by you, from the file the human supplied:
-   base64 it and prefix the media type. SVG is preferred — it prints
-   crisply at any size — and PNG is accepted. An SVG is refused whole if
-   it carries `<script`, an `on…=` event handler, `javascript:`,
-   `<foreignObject`, `<use`, a protocol-relative `//` reference, any
-   `http:`/`https:` reference, or ANY numeric character reference: write
-   the character itself rather than `&#…;` (named entities such as
-   `&amp;` stay fine). A PNG has to be a real PNG — the file signature
-   is checked. A logo over the cap is re-exported smaller, at the same
-   aspect and legibility, and the refusal names the byte size it came to
-   rather than echoing the URI. Prefer the transparent-background version
-   of a logo: the defaults print on the printer's paper, not on the kit's
-   paper colour, so a logo that carries its own paper-coloured background
-   prints as a box on white.
+   base64 it and put the media type in front, as `update_brand_kit`'s
+   description shows. SVG is preferred — it prints crisply at any size —
+   and PNG is accepted. An SVG is refused whole if it carries a script,
+   an event handler attribute, a script scheme, a foreign object, a
+   reused element pulled from elsewhere, any reference to something
+   outside the file, or ANY numeric character reference: write the
+   character itself instead (named entities stay fine). A PNG has to be
+   a real PNG — the file signature is checked. A logo over the cap is
+   re-exported smaller, at the same aspect and legibility, and the
+   refusal names the byte size it came to rather than echoing the data.
+   Prefer the transparent-background version of a logo: the defaults
+   print on the printer's paper, not on the kit's paper colour, so a
+   logo that carries its own paper-coloured background prints as a box
+   on white.
    A FILE EXPORTED FROM A DRAWING PROGRAM (Inkscape, Illustrator) is
-   accepted as it comes, as long as its only `http:` references are
-   namespace declarations — `xmlns="…"`, `xmlns:inkscape="…"`,
-   `xmlns:sodipodi="…"` — and a leading `<!DOCTYPE svg …>` naming a DTD
-   URL, with no `[…]` entity subset in it. Those are identifiers nothing
-   ever fetches, and they are blanked before the scan; a doctype that
-   declares entities is a payload rather than an identifier, so it is
-   scanned like anything else. Every other position still counts, so the export's
-   own metadata is what usually needs a hand: strip the `<metadata>`
-   block, any `sodipodi:namedview` element, and the comments — an
-   editor's "created with" comment carries its home page as a plain
-   web address and is refused for it. A quick clean-and-retry beats
+   accepted as it comes, as long as its only outside references are its
+   namespace declarations and a leading document type declaration that
+   names its DTD and declares no entities. Those are identifiers nothing
+   ever fetches, and they are blanked before the scan; a document type
+   declaration that declares entities is a payload rather than an
+   identifier, so it is scanned like anything else. Every other position
+   still counts, so the export's own metadata is what usually needs a
+   hand: strip the metadata block, the editor's own view settings
+   element, and the comments — an editor's "created with" comment names
+   its home page and is refused for it. A quick clean-and-retry beats
    guessing which line the refusal meant.
 7. Embedded fonts come only from files the human supplies. Never fetch a
    face, never embed one the human has not licensed for this, and never
@@ -687,14 +693,14 @@ it renders what the query tools return, this session, every time.
 ## 12. Dashboards: the figures the human chose, kept live
 
 **Qunei's own dashboard first.** Every ledger has a live dashboard page
-in Qunei (`get_dashboard` returns its figures and its `url`), which
+in Qunei (`get_dashboard` returns its figures and where to open it), which
 anyone who can read the ledger opens in a browser, no assistant needed,
 and which refreshes itself every five minutes. Its tiles are cash,
 income and expenses, a budget against actual (to the end of the last
 finished month), funds, money owed, expense claims waiting and owed, and
 work waiting. When the person wants a dashboard to keep, ask which figures
-they watch and set them with `update_dashboard`, then give them the
-link. Build your own, as below, when they want it in the conversation
+they watch and set them with `update_dashboard`, then tell them where
+to open it, as `get_dashboard` returns it. Build your own, as below, when they want it in the conversation
 or want figures the tiles do not cover.
 
 **In their brand once they have one.** Qunei's dashboard is
@@ -750,32 +756,15 @@ dashboard is offered the same choice on the page itself.
    `colour_primary` for headings, `colour_accent` for the figure that
    matters most, `colour_muted` for labels and periods, `colour_rule`
    for lines, and the kit's heading, body and numeric fonts, with
-   tabular figures. Where the kit leaves a field unset, use the value
-   the dashboard file template ships with (the appendix at the end of
-   this skill), which mirrors Qunei's website.
-   Keep it light like the report, unless the human asks for dark.
-6. **A file instead of an artifact.** For a client that only writes
-   files, copy the dashboard file template from the appendix at the end
-   of this skill into a new `.html` file next to the books, and fill
-   that copy. Its placeholders are `{{ENTITY}}`, `{{PERIOD}}`,
-   `{{PL_ROWS}}`, `{{CASH_POSITION}}`, `{{TOP_MOVERS}}`,
-   `{{PENDING_DRAFTS}}` and `{{GENERATED_AT}}`. `{{PL_ROWS}}` and
-   `{{TOP_MOVERS}}` are row-fragment insertion points: the HTML comment
-   beside each token in the template gives the exact `<tr>` shape. Fill
-   the blocks that match what the human chose, and drop the rest from
-   the copy. The template is self-contained (inline CSS, no JS, no
-   external requests); keep it that way, with no script tag and no
-   remote font or asset link, which also means the file cannot refresh
-   itself. In the COPY you write (never in the template itself), set
-   the `:root` custom properties from the brand kit: `--bg` from
-   `colour_paper`, `--fg` from `colour_ink`, `--heading` from
-   `colour_primary`, `--muted` from `colour_muted`, `--accent` from
-   `colour_accent`, `--border` from `colour_rule`, and
-   `--font-serif`/`--font-sans` from `font_heading`/`font_body`.
-   `--card-bg` has no brand field and keeps its shipped value. Leave a
-   property alone where the kit leaves its field unset, and if you
-   recolour the light palette, recolour the `prefers-color-scheme: dark`
-   block to match or drop it: never leave the two disagreeing.
+   tabular figures. Where the kit leaves a field unset, choose a quiet
+   value that keeps text easy to read against the paper, and say which
+   ones you chose. Keep it light like the report, unless the human asks
+   for dark.
+6. **No artifacts.** When the client cannot show an artifact, do not
+   write a dashboard page yourself: point the person to Qunei's own live
+   dashboard (above), which they open in a browser and which keeps
+   itself current, and give the figures they asked for as a markdown
+   table in the chat (§3) when they want them there and then.
 7. A dashboard you build is the management view, rebuilt whenever it is
    asked for. It carries no logo; the brand mark belongs on §8's report,
    which stays the document a bank or an accountant receives, and on
@@ -884,10 +873,10 @@ dashboard is offered the same choice on the page itself.
    `render_report`'s parameters and a title, renders it exactly as
    `render_report` would and keeps the finished document in the ledger.
    It reads the same from then on, whatever happens to the books.
-2. Give the person the page link it returns rather than re-rendering:
+2. Point the person to the saved page it returns rather than re-rendering:
    anyone who can read the ledger opens it, a board member without an
    assistant included. `list_saved_reports` lists every saved report,
-   newest first, with its link and the parameters that produced it.
+   newest first, with where to open it and the parameters that produced it.
 3. Save only what the person says is final. A report is never edited
    or removed once saved; to correct one, save a new one and say which
    it replaces. At most 20 saves per ledger in any 24 hours.
@@ -898,176 +887,3 @@ dashboard is offered the same choice on the page itself.
 See qunei-month-review for the periodic scan this skill often renders
 the output of, and qunei-bookkeeping for the session rules (briefing
 first, query tools for money questions) this skill inherits.
-
-## Appendix: the dashboard file template
-
-§12.6's file dashboard, whole. Copy everything between the fences into
-a new `.html` file next to the books, then fill that copy; the fences are
-not part of the page.
-
-```html
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ENTITY}} · {{PERIOD}}</title>
-<style>
-  /*
-    Palette tokens mirror app/assets/stylesheets/site.css (the qunei
-    terracotta brand system) so generated dashboards match the web
-    shell. Change the palette there first, then sync the values here
-    verbatim -- site.css's header comment carries the computed WCAG
-    ratios. --accent (the AA-safe deepened clay, unused by the base
-    template) is the one sanctioned accent for filled-in content; the
-    raw brand clay is deliberately not carried over, since it fails AA
-    for text and this template has no non-text marks for it to color.
-  */
-  :root {
-    color-scheme: light dark;
-    --bg: #F3E9D8;
-    --fg: #5C4938;
-    --heading: #3A241C;
-    --muted: #6F5A4E;
-    --border: rgba(58, 36, 28, 0.22);
-    --card-bg: #ffffff;
-    --accent: #A04E26;
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #241511;
-      --fg: #C8B89E;
-      --heading: #F3E9D8;
-      --muted: #A89378;
-      --border: rgba(243, 233, 216, 0.16);
-      --card-bg: #3A241C;
-      --accent: #D98F63;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: 2rem;
-    max-width: 860px;
-    margin-inline: auto;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: var(--font-sans);
-    line-height: 1.5;
-  }
-  h1, h2 {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--heading);
-  }
-  header h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
-  .period { color: var(--muted); margin: 0 0 2rem; }
-  .stat-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
-  .stat {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1rem 1.25rem;
-    min-width: 180px;
-  }
-  .stat .label {
-    color: var(--muted);
-    font-size: .8rem;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-  }
-  .stat .value { font-size: 1.5rem; font-weight: 600; margin-top: .25rem; }
-  section { margin-bottom: 2rem; }
-  h2 {
-    font-size: 1.1rem;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: .5rem;
-  }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
-  th.amount, td.amount { text-align: right; font-variant-numeric: tabular-nums; }
-  footer {
-    color: var(--muted);
-    font-size: .8rem;
-    margin-top: 3rem;
-    border-top: 1px solid var(--border);
-    padding-top: 1rem;
-  }
-</style>
-</head>
-<body>
-
-<header>
-  <h1>{{ENTITY}}</h1>
-  <p class="period">{{PERIOD}}</p>
-</header>
-
-<div class="stat-row">
-  <div class="stat">
-    <div class="label">Cash position</div>
-    <div class="value">{{CASH_POSITION}}</div>
-  </div>
-</div>
-
-<section>
-  <h2>Profit &amp; loss</h2>
-  <table>
-    <thead>
-      <tr><th>Account</th><th class="amount">Amount</th></tr>
-    </thead>
-    <!--
-      PL_ROWS: replace this token with one <tr> per P&L line, e.g.
-
-        <tr><td>Income:Sales</td><td class="amount">$4,200.00</td></tr>
-        <tr><td>Expenses:Rent</td><td class="amount">$1,200.00</td></tr>
-
-      Add a totals row the same way if you want one. This token sits
-      directly inside <tbody>, so any well-formed sequence of
-      <tr>...</tr> fragments produces valid HTML here.
-    -->
-    <tbody>{{PL_ROWS}}</tbody>
-  </table>
-</section>
-
-<section>
-  <h2>Top movers</h2>
-  <table>
-    <thead>
-      <tr><th>Account</th><th class="amount">Change vs prior period</th></tr>
-    </thead>
-    <!--
-      TOP_MOVERS: replace this token with one <tr> per account,
-      largest absolute change first, e.g.
-
-        <tr><td>Expenses:Freight</td><td class="amount">+$340.00</td></tr>
-        <tr><td>Income:Sales</td><td class="amount">-$150.00</td></tr>
-
-      Same rule as PL_ROWS above: plain <tr>...</tr> fragments
-      directly inside <tbody>.
-    -->
-    <tbody>{{TOP_MOVERS}}</tbody>
-  </table>
-</section>
-
-<section>
-  <h2>Pending drafts</h2>
-  <!--
-    PENDING_DRAFTS: this section is not a table -- replace this
-    token with plain text or a short list, e.g. "3 drafts awaiting
-    approval" or a <ul><li>...</li></ul> summary built from
-    list_drafts. No <tr> fragment expected here.
-  -->
-  <div>{{PENDING_DRAFTS}}</div>
-</section>
-
-<footer>
-  Generated by Qunei from the ledger at {{GENERATED_AT}}
-</footer>
-
-</body>
-</html>
-```
