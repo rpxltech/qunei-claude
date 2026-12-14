@@ -476,7 +476,9 @@ bookkeeper would.
     figure) and `date`, the ledger
     account the line is on (`bank_account`), and `source:
     "akahu:[akahu_id]"` from the feed item, so the line counts as coded
-    (qunei-bank-feeds §6). Left out, the amount is what the bill still
+    (qunei-bank-feeds §6). A payment dated before that account's feed
+    began has no bank line, and is recorded the same way without
+    `source`. Left out, the amount is what the bill still
     owes, the date is today and the bank account is the one the ledger
     pays bills from. Less than the bill owes is a part payment, and the
     bill then owes the rest. More pays the bill in full and keeps the
