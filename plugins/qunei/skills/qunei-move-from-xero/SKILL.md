@@ -147,9 +147,13 @@ that a match is a real match.
   - `get_financial_position` and `get_profit_and_loss` for each date, given
     to `add_to_move` as kind `figures`;
   - `get_aged_receivables` and `get_aged_payables` at the conversion date,
-    as kind `aged`.
+    as kind `aged`, without `invoices`. That field is only for Xero's Aged
+    Receivables Detail, which the person drops on the move page. Never fill
+    it from `get_invoices`: those show what is due today.
 - **Without it:** the person drops Xero's trial balance for each date, and
-  the aged lists at the conversion date, on the move page.
+  at the conversion date the Aged Receivables Detail and the Aged Payables
+  Summary, on the move page. The detail gives each invoice open then and
+  what was due on it, which the invoice list, exported later, cannot.
 
 A recording is kept for good. Never record a figure Xero did not give.
 
@@ -161,6 +165,12 @@ A recording is kept for good. Never record a figure Xero did not give.
 - **A difference:** say which account differs, by how much, and the likely
   cause `move_status` gives. Then help the person find it in Xero: a
   journal entered after the export, a missing file, a deleted account.
+- **Aged receivables above the open invoices:** often an invoice paid
+  after the conversion date, which Xero's invoice list no longer shows as
+  owing. Ask the person to drop Xero's Aged Receivables Detail at the
+  conversion date on the move page. It gives what was due on each invoice
+  then, and the move takes it even when the aged receivables are already
+  recorded, provided each customer's figure is the same.
 
 If `move_status` asks whether to post a revaluation entry, ask the person;
 never choose yourself.
