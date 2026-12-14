@@ -59,6 +59,13 @@ then execute it exactly as confirmed.
 
 ## 2. Interview first — no tools yet
 
+If a New Zealand business keeps its books in Xero now, wants its
+history brought across, and `start_move` is among your tools, hand over
+to qunei-move-from-xero instead: the move makes its own ledger, from
+Xero's settings and chart. Without `start_move`, the move is not open
+for this workspace, so carry on here. This interview is for books that
+start fresh in Qunei.
+
 Ask through all of these before calling anything:
 
 1. **Entity kind**: company, sole trader, or other.

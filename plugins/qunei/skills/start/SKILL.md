@@ -79,6 +79,10 @@ message.
   guess (qunei-nz-gst). If they are not sure, tell them myIR shows all
   three, in their GST account. If they use the hybrid basis, say plainly
   now that Qunei handles the payments and invoice bases only, for now.
+  If their books are in Xero now, they want their history brought
+  across, and `start_move` is among your tools, hand over to
+  qunei-move-from-xero instead of opening new books. Without
+  `start_move`, the move is not open for this workspace: carry on here.
 - **United States.** Do this instead of the sales tax question under
   Anywhere else:
   - Ask whether the business is a sole proprietor or a single-member LLC
