@@ -384,10 +384,11 @@ bookkeeper would.
    expense claim, is held back from the GST return and listed as a
    problem (`bill-entry-mixed`) until it is split into one entry per
    bill. Recording a bill and its payment in the same entry is fine.
-3. If the `supplier`, `bill`, `due` or `batch` tags are refused as
-   unknown dimensions, the ledger has not been set up for payments yet.
-   Run `configure_payments` first, then stage the entry again. Do not
-   work around the refusal by leaving the tags off.
+3. If the `supplier`, `bill`, `due`, `batch` or `credit` tags are
+   refused as unknown dimensions, the ledger has not been set up for
+   payments yet. Run `configure_payments` first, then stage the entry
+   again. Do not work around the refusal by leaving the tags off. (The
+   tools in items 10 to 12 declare `credit` themselves.)
 4. To pay bills, call `list_payables` to see what is owed (open bills
    and approved expense claims, with anything whose shape is off listed
    under `problems`), then `prepare_payment_batch` with the bills the
@@ -412,6 +413,126 @@ bookkeeper would.
    that `list_payables` flags is fixed with `amend_entry` (§3).
 7. On the GST return, a bill's GST on the payments basis counts when the
    bill is paid (qunei-nz-gst §3). Do not move GST by hand to match.
+8. Items 9 to 14 are for a ledger set up for payments, and their tools
+   are offered only where payments are switched on for the workspace.
+   `record_supplier_credit`, `apply_supplier_credit` and
+   `record_bill_payment` each stage one draft, on a draft-only
+   connection too, and nothing is in the books until a person approves
+   it on the Drafts page (§6). Each counts the drafts already waiting,
+   so two drafts never pay one bill past what it owes or use one credit
+   twice: one with nothing left to do is refused
+   (`payments.draft-waiting`) until the waiting draft is approved or
+   discarded. A bill in a payment batch is refused too
+   (`payments.bill-in-batch`): the batch pays it (item 5), and a payment
+   or a credit on it as well would pay it twice.
+9. **What is owed, by age.** `aged_payables` gives what the ledger owed
+   each supplier as at a date (`at`, today when left out): each bill by
+   how many days past its due date it was, in `current`, `1-30`,
+   `31-60`, `61-90` or `over-90`, a bill with no due date in `current`,
+   and each supplier credit as a negative amount in `current`.
+   `supplier` narrows it to one supplier. qunei-reports §7b says how to
+   read and present it.
+10. **A supplier's credit note.** Record it with
+    `record_supplier_credit`: the supplier's slug, the credit note's own
+    reference (`ref`), its date, and its `lines` as the credit note shows
+    them, each a positive amount. The expense it gives back carries the
+    ledger's GST code exactly as the bill's expense line did
+    (`tax:gst-standard` on a GST-registered ledger), and the GST is a
+    line of its own on `Liabilities:GST`, untagged (§8). A credit note's
+    GST counts on its own date, and without the tax tag the GST return
+    leaves it out (qunei-nz-gst §3). Put no `supplier:`, `bill:` or
+    `credit:` tag on a line: Qunei tags the payable itself. With
+    `apply_to` (one of that supplier's bills still owed) the credit note
+    is used against that bill at once, up to what the bill owes, and
+    anything over is kept as a credit. Without it, all of it is kept as
+    a credit, which is usual when the bill it corrects was paid already.
+    A credit note of 115.00 against bill TE-5520 drafts:
+
+        2026-12-09 Credit note CN-207 from Tuilagi Electrical
+          Liabilities:Accounts-Payable   115.00  supplier:tuilagi-electrical bill:TE-5520 credit:CN-207
+          Expenses:Repairs              -100.00  tax:gst-standard
+          Liabilities:GST                -15.00
+
+    Record each credit note once: a second one under the same reference
+    is refused. The tool takes no `source`, so a credit note read from
+    the inbox stays listed there as unhandled after it is drafted. That
+    is expected: never record it again to clear the inbox.
+11. **Using a credit.** `list_payables` lists each supplier credit under
+    `credits`, with its `kind` (`credit-note`; `overpaid`, a bill paid
+    for more than it came to; or `moved`, a supplier credit carried over
+    from Xero) and what is left of it (`available`). `credits_total` is
+    what is left of them all, and `total_owed` does not take it off.
+    `apply_supplier_credit` uses a credit (`credit`, its reference under
+    `credits`) against another bill of the same supplier (`bill`), for
+    `amount` or, left out, as much as it can: the lesser of what is left
+    of the credit and what the bill owes. It only moves the amount from
+    the credit to the bill on the payable account: no expense, GST or
+    bank line changes. A person can do the same on the Payments page with
+    "Use against a bill". A credit is used only against its own
+    supplier's bills.
+12. **A bank line that pays one bill.** A bank-feed line that pays one
+    bill outside any batch is recorded with `record_bill_payment`: the
+    `supplier`, the `bill`, the line's `amount` (written as a positive
+    figure) and `date`, the ledger
+    account the line is on (`bank_account`), and `source:
+    "akahu:[akahu_id]"` from the feed item, so the line counts as coded
+    (qunei-bank-feeds §6). Left out, the amount is what the bill still
+    owes, the date is today and the bank account is the one the ledger
+    pays bills from. Less than the bill owes is a part payment, and the
+    bill then owes the rest. More pays the bill in full and keeps the
+    excess as a supplier credit, `credit:[bill]-overpaid`, in the same
+    draft: use it against the supplier's next bill (item 11), or ask them
+    for it back. Never code the excess to an expense or as a second
+    payment of the bill. A line that pays a saved batch is item 5's,
+    never this tool's.
+13. **Repeating bills.** For a bill that comes on a fixed rhythm (rent, a
+    software subscription, a lease), set it up once with
+    `add_repeating_bill`: the `supplier`; a short `reference` (each
+    bill's reference is it followed by the bill's date, such as
+    `RENT-20270101`); how often (`every`: `week`, `fortnight`, `month`,
+    `quarter` or `year`); the first bill's date (`starts`, today or
+    later) and an optional last date (`ends`); the payable `account`; an
+    optional `due` (`days:N` or `20th-following`; left out, the
+    supplier's own terms as a contact, and with none, no due date); an
+    optional `memo`; and the `lines` as each bill shows them, coded as
+    item 1 codes a bill. Ask the human for every one of these, the
+    amounts included; never guess them. Each morning Qunei drafts the
+    bills that fell due, and a person approves each one on the Drafts
+    page, as any draft. A start of today drafts today's bill at once. A
+    month with no such day (the 31st) uses its last day.
+    `list_schedules` shows every repeating bill with its id (such as
+    `S1`), its status, the next date a bill will be drafted and the last
+    date one was. A repeating bill cannot be changed: to change its
+    amount or account, stop it with `end_schedule` (its id, and the
+    human's reason in their words) and set up a new one from the old
+    one's next date (read it from `list_schedules` before stopping), so
+    no bill is drafted twice. Stopping it drafts nothing more, and the
+    drafts it already made stay for a person to approve or discard; a
+    person can also stop one with Stop on the Payments page. A discarded
+    draft is never made again. A bill dated in a locked period (§14) is
+    skipped, and one that cannot be drafted (an account archived since,
+    say) is tried again each morning until it can be or the repeating
+    bill is stopped. One supplier's reference is used by one repeating
+    bill at a time (`schedules.duplicate`).
+14. **Remittance advice.** Once a person has saved a batch's bank file
+    for their bank, the batch page offers a remittance advice for each
+    supplier the batch pays: the bills paid, the amounts, the total and
+    the pay date, as a PDF any member or viewer can save, and an Email
+    button for members. `send_remittance_advice` emails it from an
+    assistant: the `batch` (such as `PAY0001`), and a `supplier` for one,
+    or none for each supplier not yet sent one. Send it only when the
+    person has asked, in this conversation, for this batch's advice to be
+    sent. It goes to the supplier's email address on record
+    (`update_customer` adds one, with the human's yes), in the
+    business's name, with replies to the person. Each supplier is sent a
+    batch's advice once; `again: true` sends it again, only when the
+    person asks. A supplier with no usable address is skipped, and the
+    answer says why: the person can save that supplier's PDF on the
+    batch page and send it themselves. Only a subscribed or comped
+    workspace emails suppliers. The tool needs a full-access connection,
+    and Qunei's own assistant does not have it: there, point the person
+    to the batch page. Expense claims have no remittance advice, and
+    Qunei never sends one on its own.
 
 See qunei-conventions for how learned rules get recorded and consulted,
 qunei-onboard for setting up a new entity from scratch, qunei-nz-gst for

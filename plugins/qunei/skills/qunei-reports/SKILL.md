@@ -13,7 +13,8 @@ it renders what the query tools return, this session, every time.
 
 1. Every figure in any report comes from `trial_balance`,
    `profit_and_loss`, `balance_sheet`, `aged_receivables`,
-   `budget_variance`, `us_tax_workpaper`, `account_ledger`, or
+   `aged_payables`, `budget_variance`, `us_tax_workpaper`,
+   `account_ledger`, or
    `find_entries` called in the current session (and a budget's own
    figures from `get_budget`): never from memory, never from a number you
    or the human mentioned earlier in this conversation or a prior one.
@@ -338,6 +339,72 @@ it renders what the query tools return, this session, every time.
 10. `corrupt` lists `{ ulid, corrupt: true }` for any invoice file that
     could not be parsed. It is almost always empty. When it isn't, say
     so on the page: those invoices are in none of the figures above.
+
+## 7b. Aged payables
+
+1. `aged_payables` is the creditors report, §7's twin: what the ledger
+   owed each supplier as at `at` (today when left out), each open bill
+   bucketed by how far past its due date it was on that date. Pass `at`
+   whenever it is drawn at a period end. It is offered only where
+   payments are switched on for the workspace, and a ledger not set up
+   for payments is refused with `payments.not-configured`, not answered
+   with an empty report. Anything dated after `at` (a bill, a payment,
+   a credit note or the use of a credit) is not part of it.
+2. `basis` and `buckets` are §7.2's, in the same order and with the same
+   edges. A bill with no due date is `current`. A part-paid bill ages at
+   what is left of it.
+3. `suppliers` is one group per supplier, sorted by slug, each
+   `{ supplier, name, currency, lines, totals }`, its `totals` holding
+   all five bucket names plus `total`. `name` is the supplier's name as
+   a contact, or its slug when it has none.
+4. Each line is `{ kind, ref, entry, date, due, days_past_due, bucket,
+   owed, credit }`: the supplier's bills first, by due date, then its
+   credits. `kind` is `bill`, or a supplier credit's kind:
+   `credit-note`, `overpaid` (a bill paid for more than it came to) or
+   `moved` (a supplier credit carried over from Xero). `owed` is what is
+   left on the line as at `at`. Put each line in the bucket the payload
+   gives it, never one you work out from `days_past_due`.
+5. `credit: true` marks a supplier credit: a negative `owed`, always
+   `current`, with `days_past_due` 0 and no `due`. It takes the
+   supplier's total down, as §7.5's overpayment does a customer's. Show
+   it as the negative it is and say in words what it is: money the
+   supplier owes back, or can be used against their next bill
+   (qunei-bookkeeping §15).
+6. `totals` (top level) is the grand total line, one row per currency,
+   with the five buckets and `total`.
+7. `control` is one row per payables account (an account holding a
+   supplier's bill or credit): `{ account, balance, aging_total, claims,
+   difference, reconciles }`. `balance` is what the account holds as at
+   `at` (what is owed shown as a positive figure), `aging_total` is the
+   aging's own total on it, and `claims` is what was owed on expense
+   claims on that same account as at `at` (0.00 when claims sit on an
+   account of their own, qunei-bookkeeping §13). `difference` is the
+   balance less the other two, so claims owed beside the bills never
+   make a difference. Print it, saying what `claims` comes to when it is
+   not zero, and read `reconciles: false` as §7.8 does: a finding to
+   lead with, never a bucket to adjust. A difference means something on
+   the account is not in the aging or the claims: a posting that names
+   no supplier's bill or credit, or an entry listed under `problems`.
+   The top-level `claims` is something else: what approved expense
+   claims owe staff as they stand today, on whichever account (null when
+   nothing is owed), never bounded by `at`.
+8. `supplier` narrows `suppliers` and `totals` and NOTHING else, as
+   §7.9's `customer` does: the control row always covers every
+   supplier.
+9. `problems` lists `{ code, entry, message }` for each entry that looks
+   like a bill or a supplier credit but cannot be aged, such as a bill
+   with no supplier, an entry holding two bills, or more of a credit
+   used than the supplier gave. Say so on the page: those amounts are
+   in none of the bucket figures. qunei-bookkeeping §15 says how bills
+   are recorded and fixed.
+10. `render_report` does not draw aged payables yet. Show it as an
+    in-chat table (§3), or point the person to the ledger's Reports page
+    in Qunei, which has it twice, as it has aged receivables: "Aged
+    payables" under "Read your reports", the same figures as at any date
+    they choose, one line a supplier or each bill and credit under its
+    supplier, to print or to save as a CSV file; and "Aged payables
+    today", today's figures as a finished document to print, of which a
+    member can save a copy (§14).
 
 ## 8. Rendered documents: one `render_report` call
 

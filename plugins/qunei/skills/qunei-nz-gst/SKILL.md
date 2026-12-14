@@ -126,7 +126,11 @@ are already in effect — read that first if you haven't.
      by hand or from its bank line), or a bill paid by hand after its
      batch was sent. `reverse_entry` the extra payment if it never
      happened; if the supplier really was paid twice, ask them for the
-     money back.
+     money back, or use the overpaid bill as a supplier credit against
+     their next bill (`apply_supplier_credit`, qunei-bookkeeping §15).
+     The warning then stays on the period that paid twice, and the
+     figures are right. A payment drafted by `record_bill_payment` never
+     raises it: what it pays past the bill is kept as a credit.
    - `gst-account-residual` — the GST account's actual movement this
      period doesn't match what the return computed; carries a signed
      `amount` to reconcile against. Three legitimate, non-bug causes:
@@ -150,6 +154,20 @@ are already in effect — read that first if you haven't.
    counts on its date. Bills recorded before payments were set up, and
    bills moved from Xero, keep the old treatment, so do not expect them
    to follow this rule.
+   Supplier credit notes (qunei-bookkeeping §15): a credit note's own
+   lines, the expense it gives back and its GST, count on the credit
+   note's date on either basis, so its expense line carries the
+   ledger's GST code (`tax:gst-standard`) exactly as the bill's did,
+   with the GST as its own untagged line. Without the tag the return
+   leaves it out and flags `untagged-pl`. On the payments basis, a
+   credit note used at once against an unpaid bill is a payment of that
+   bill, so the bill's matching GST is claimed on the same date and the
+   two cancel; the rest of the bill's GST is claimed when it is paid. A
+   credit note kept as a credit (usually for a bill already paid)
+   reduces input tax on its date, on either basis; on the payments
+   basis, using it later against another bill is a payment of that bill
+   then. Like a bill, it has no bank leg, so expect `no-money-leg` on
+   it, and do not amend it to clear that.
    Re-code every genuine mistake via `amend_entry` (qunei-bookkeeping
    §3's replace-never-patch rule) and preview again until the list is
    either empty or fully explained to the human.
