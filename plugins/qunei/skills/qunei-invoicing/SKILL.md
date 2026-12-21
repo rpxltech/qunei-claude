@@ -325,6 +325,15 @@ as many times, in as many formats, as anyone asks.
    qunei-bookkeeping or to the human. Never paper over it by re-adding
    the buckets yourself, and never chase a customer on the strength of
    an aging that doesn't reconcile.
+8. **Reminders do not replace this section.** Where the ledger's
+   reminders are on (the briefing's `invoice_reminders`, §11), Qunei
+   emails polite reminders on its own on the policy's days, so don't
+   draft a chase that repeats one: ask the person what the customer has
+   already been sent. The `over-90` column is still a conversation with
+   the person, reminders or not. An invoice in dispute or on a payment
+   plan should be held back from reminders (§11, item 3), and a customer
+   with several open invoices is often better sent their statement
+   (§11, item 5) than one reminder per invoice.
 
 ## 8. Sending: on the person's yes, never on your own
 
@@ -445,7 +454,8 @@ are not available there yet: draft each invoice as §2 does.
    issued, sent, not-sent with its codes). Read a not-sent code as §8,
    item 5 does, and send that invoice yourself only on the person's yes.
 5. Each Monday Qunei emails the person a note of what it sent on its own
-   in the past week and what it held back, with the reason.
+   in the past week, the reminders of §11 included, and what it held
+   back, with the reason.
 6. A repeating invoice cannot be changed. To change one, stop it with
    `end_repeating_invoice` (its id, and the person's reason in their
    words) and set up a new one from the old one's next date (read it
@@ -455,6 +465,51 @@ are not available there yet: draft each invoice as §2 does.
    once: each `email` invoice then waits as a draft. The same invoice for
    the same customer twice is refused (`schedules.duplicate`).
    `list_schedules` and `end_schedule` are for repeating bills only.
+
+## 11. Reminders and customer statements
+
+These tools appear only where Qunei has turned them on, as §10's do.
+When `configure_invoice_reminders` is not among your tools, chase as §7
+does.
+
+1. **Reminders are off until a person turns them on.**
+   `configure_invoice_reminders` with `reminders: true` lets Qunei email
+   a customer about an unpaid invoice on its own, each day at 9am NZ
+   time, on the policy's `days`, counted from the invoice's due date
+   (negative before it; 7, 14 and 30 when none are set). It needs full
+   access and the person's own word, never yours: call it only when they
+   have asked, in this conversation, to turn reminders on or off, to
+   change the days, or to hold or release an invoice. Tell them first
+   what it means: each reminder goes to the customer's email on record
+   with the invoice attached and says what is still owed, and the
+   customer's reply goes to the person who turned reminders on.
+2. Before each reminder Qunei checks again: reminders are still on, the
+   invoice is not held, it is still issued and owing, the person who
+   turned reminders on can still change the ledger, the workspace may
+   email customers, the customer has a real address, and nothing about
+   that invoice was emailed in the past 3 days. When a check fails,
+   nothing is sent. `reminders.off` or `autoinvoicing.unavailable` from
+   the tool means they are off: tell the person, and never turn them on
+   to get past it.
+3. **Hold an invoice in dispute or on a payment plan.** `hold` with its
+   issued number (such as `INV-12`) keeps Qunei from ever reminding
+   about it; `release` lets reminders resume. A hold is the person's
+   decision: suggest one when §7 turns up a dispute, and set it on their
+   yes.
+4. The briefing's `invoice_reminders` says whether reminders are on,
+   their days, how many invoices are held, and how many reminders went
+   or were held back in the past 7 days. The Monday note of §10 lists
+   each one, sent or not, with the reason in plain words.
+5. **Statements.** `customer_statement` draws one customer's statement
+   as at a date: every invoice they still owe, with the totals by age,
+   agreeing with `aged_receivables` at the same date. Show its `html` as
+   returned, as §3 shows a render. `send_customer_statement` emails it as
+   a PDF to the customer's email on record, with a copy to the person,
+   on the person's yes to exactly that after showing them the statement,
+   who it goes to and the exact note (§8's rules for the note apply;
+   `to_me_only: true` sends it to the person alone to check first).
+   Qunei never sends statements on its own. `statement.nothing-owing`
+   means there is nothing to send: never work around it.
 
 See qunei-bookkeeping for the session manners this skill inherits
 (briefing first, never guess an account, read a structured error before
