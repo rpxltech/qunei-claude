@@ -51,8 +51,11 @@ are already in effect — read that first if you haven't.
    to `Liabilities:GST` (no tag) + the 45.00 bank leg. The tax
    fraction is gross × 3/23 (45.00 × 3 ÷ 23 = 5.8695, rounds to 5.87);
    net is gross minus that. Every GST figure this pack computes is
-   rounded the same way, per posting, never off a period total — see
-   §6.
+   worked per posting, never off a period total: net × 15%, rounded,
+   unless the entry's own GST line is within a cent a standard-rated
+   line of that, when the return uses the GST the entry booked (a 10.00
+   split 8.70 + 1.30 reports 1.30, though 8.70 × 15% rounds to 1.31).
+   See §6.
 2. Tag both standard-rated AND zero-rated/exempt lines. A zero-rated or
    exempt line (role `zero-rated`/`exempt`, e.g. `gst-zero`/`gst-exempt`)
    has no GST to carve out — no third posting — but still needs its own
@@ -145,7 +148,8 @@ are already in effect — read that first if you haven't.
      `gst-account-residual` just as an invoice does; and on the invoice
      basis, a residual of a few cents can also arise from per-line vs
      grouped-posting rounding (an invoice's charged GST is rounded per
-     line, while the return recomputes per grouped revenue posting) —
+     line, while the return works it per grouped revenue posting, and
+     takes the GST booked only when that is within a cent a posting):
      legitimate, not an error. Anything else, `amend_entry`.
    Bills and the payments basis: when the ledger has been set up for
    payments (`configure_payments`), a bill's GST counts when the bill
@@ -248,11 +252,16 @@ are already in effect — read that first if you haven't.
 2. `file_gst_return` takes no basis parameter at all: filing always
    uses the entity's registered basis from `configure_nz_gst`. Compare
    on preview; file on record.
-3. Box figures are per-posting sums, computed and rounded line by line
-   (§2.1), never a period total times a fraction — so box 8 here can
-   land a cent or two off the paper form's own `box7 × 3/23` shortcut.
-   That's not a bug to chase: the ledger's figure is the actual GST
-   charged, posting by posting.
+3. Box figures are per-posting sums (§2.1), never a period total times
+   a fraction. Each posting's GST is its net × 15%, rounded, or the GST
+   its entry booked where the two are only rounding apart (a cent a
+   standard-rated line at most). So box 8 here can land a cent or two
+   off the paper form's own `box7 × 3/23` shortcut. That's not a bug to
+   chase: the ledger's figure is the GST each entry booked, where that
+   is only rounding away from net × 15%, and net × 15% otherwise. A
+   filed return keeps the figures it was filed with: Qunei recomputes a
+   filed period, and refiles it, under the rounding it was first filed
+   under, so a return filed before this rule is never restated by a cent.
 
 See qunei-bookkeeping and qunei-code-statement for where the net + GST
 split in §2 actually gets applied day to day, qunei-month-review for the
