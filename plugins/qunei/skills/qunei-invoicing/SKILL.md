@@ -1,6 +1,6 @@
 ---
 name: qunei-invoicing
-description: Use when issuing, tracking, crediting, emailing, or chasing customer invoices in a Qunei entity -- drafting and issuing invoices, recording payments, credit notes, rendering the invoice document, emailing it to the customer as a PDF, and restyling its template.
+description: Use when issuing, tracking, crediting, emailing, or chasing customer invoices in a Qunei entity -- drafting and issuing invoices, recording payments, credit notes, rendering the invoice document, emailing it to the customer as a PDF, restyling its template, and quoting work before it is invoiced.
 ---
 
 # Qunei Invoicing
@@ -510,6 +510,37 @@ does.
    `to_me_only: true` sends it to the person alone to check first).
    Qunei never sends statements on its own. `statement.nothing-owing`
    means there is nothing to send: never work around it.
+
+## 12. Quotes
+
+These tools appear only where Qunei has turned them on, as §10's do.
+
+1. **A quote is not an invoice.** `draft_quote` takes lines exactly as
+   `draft_invoice` does and numbers the quote QU-1, QU-2 and so on. It is
+   valid until `expires`, 30 days after its date unless the person names
+   another day. A quote never touches the books: no journal entry, no
+   GST, and it is in no report. Draft one when the person asks for a
+   quote or estimate; never draft an invoice for work not yet agreed.
+2. Show a quote with `get_quote`, its `html` as returned, as §3 shows a
+   render. `update_quote` changes a quote with no answer yet. Changing a
+   quote already sent does not send it again.
+3. **Sending is the person's yes, as in §8.** `send_quote` emails it as
+   a PDF to the customer's email on record, after the person has seen
+   the quote, who it goes to and the exact note (`to_me_only: true`
+   sends it to them alone to check first). Qunei never sends quotes on
+   its own. `quote.expired` means it is past its valid-until date: ask
+   whether to move the date with `update_quote`, never move it unasked.
+4. **The answer is the person's to record.** When they say the customer
+   accepted or declined, or that they are withdrawing it, record that
+   with `mark_quote`, dated the day it happened. `open` clears an answer
+   recorded by mistake.
+5. **From quote to invoice.** `invoice_quote` makes a draft invoice with
+   the quote's customer, lines, currency, reference and notes, marks the
+   quote invoiced (and accepted, if it had no answer), and posts nothing.
+   Show the draft, then issue it with `issue_invoice` on the person's
+   yes, as §2 says. A quote is invoiced once: `quote.invoiced` names the
+   invoice already made. The briefing's `quotes` lists accepted quotes
+   still waiting for this.
 
 See qunei-bookkeeping for the session manners this skill inherits
 (briefing first, never guess an account, read a structured error before
