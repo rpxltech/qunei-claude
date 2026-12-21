@@ -408,6 +408,54 @@ as many times, in as many formats, as anyone asks.
 5. A free trial, a read-only connection and a draft-only one can all do
    this.
 
+## 10. Repeating invoices and automatic sending
+
+These tools appear only in a workspace where Qunei has turned them on.
+When `add_repeating_invoice` is not among your tools, repeating invoices
+are not available there yet: draft each invoice as §2 does.
+
+1. `add_repeating_invoice` sets up an invoice that repeats, such as a
+   monthly retainer: the `customer`; how often (`every`: `week`,
+   `fortnight`, `month`, `quarter` or `year`); the first invoice's date
+   (`starts`, today or later) and an optional last date (`ends`); and the
+   `lines`, with `due`, `reference`, `memo` and `notes` as `draft_invoice`
+   takes them. Ask the person for every one of these, the amounts
+   included; never guess them. A month with no such day (the 31st) uses
+   its last day.
+2. `send` decides what happens on each date. Left out, Qunei makes the
+   invoice as a draft for a person to check, issue and send, as §2 and §8
+   do. `send: "email"` has Qunei issue it and email it to the customer on
+   its own, with a copy to the person who set it up, who also gets the
+   customer's reply. Set up `email` only on the person's yes to exactly
+   that, after showing them who it goes to (the customer's email on
+   record) and the exact `email_note` (§8, item 4). The ledger's
+   automatic sending must be on first. It is off until a person turns it
+   on with `configure_auto_invoicing`, which needs full access and the
+   person's own word, never yours. `autoinvoicing.sending-off` means it is
+   off: tell the person, and never turn it on to get past the refusal.
+3. A start of today makes today's invoice at once and, for `email`,
+   issues and sends it then: say so before you call. Report what the
+   answer's `today` says happened.
+4. Before each automatic send Qunei checks again: sending is still on,
+   the invoice's date is no more than 7 days back, the person who set it
+   up can still change the ledger, the workspace may email customers, and
+   the customer has a real address. When a check fails, the invoice waits
+   (as a draft, or issued but not emailed) and nothing is sent.
+   `list_repeating_invoices` shows each one's `recent` lines (made,
+   issued, sent, not-sent with its codes). Read a not-sent code as §8,
+   item 5 does, and send that invoice yourself only on the person's yes.
+5. Each Monday Qunei emails the person a note of what it sent on its own
+   in the past week and what it held back, with the reason.
+6. A repeating invoice cannot be changed. To change one, stop it with
+   `end_repeating_invoice` (its id, and the person's reason in their
+   words) and set up a new one from the old one's next date (read it
+   from `list_repeating_invoices` before stopping), so no invoice is made
+   twice. Stopping it makes nothing more, and invoices it already made
+   stay as they are. Turning automatic sending off stops every send at
+   once: each `email` invoice then waits as a draft. The same invoice for
+   the same customer twice is refused (`schedules.duplicate`).
+   `list_schedules` and `end_schedule` are for repeating bills only.
+
 See qunei-bookkeeping for the session manners this skill inherits
 (briefing first, never guess an account, read a structured error before
 retrying); qunei-code-statement for the receipt side of a tagged invoice
