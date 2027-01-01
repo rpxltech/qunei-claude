@@ -184,8 +184,11 @@ skill builds on, and qunei-code-statement for the coding loop.
 On a workspace where `add_bank_rule`, `list_bank_rules` and `retire_bank_rule`
 are listed, Qunei drafts the lines it recognises after each sync: from firm
 rules the person has set, from an open invoice a payment exactly settles, and
-from how the same payee was coded before. Nothing is posted; a person still
-approves every draft. Where those tools are not listed, none of this applies.
+from how the same payee was coded before. Where `list_payables` is listed
+too, it also drafts the payment of a saved payment batch, and of one open
+bill a line pays exactly (qunei-bookkeeping §15 items 5 and 12). Nothing is
+posted; a person still approves every draft. Where those tools are not
+listed, none of this applies.
 1. Read `draft` on every `get_feed_items` row (`id`, `by` and `why`). A row
    with a `draft` is already covered by a waiting draft, so never stage that
    line again; review the draft instead. The briefing's `feeds` section

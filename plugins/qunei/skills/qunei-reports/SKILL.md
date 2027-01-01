@@ -397,7 +397,11 @@ it renders what the query tools return, this session, every time.
    used than the supplier gave. Say so on the page: those amounts are
    in none of the bucket figures. qunei-bookkeeping §15 says how bills
    are recorded and fixed.
-10. `render_report` does not draw aged payables yet. Show it as an
+10. To print, send or keep it, `render_report` with `report:
+    "aged_payables"` draws it as a finished document, and `save_report`
+    keeps one as issued (§8), wherever `aged_payables` is offered: `at`
+    as on this tool (today when left out), and no `supplier`, so the
+    document always covers every supplier. Otherwise show it as an
     in-chat table (§3), or point the person to the ledger's Reports page
     in Qunei, which has it twice, as it has aged receivables: "Aged
     payables" under "Read your reports", the same figures as at any date

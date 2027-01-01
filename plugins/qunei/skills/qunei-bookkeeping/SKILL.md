@@ -230,6 +230,24 @@ bookkeeper would.
    into the memo, e.g. `CHF 800.00 at NZD/CHF 0.5210 (rate supplied by
    the owner, 2026-09-12)`. Rule 4 still stands: a bank line already in
    the ledger's currency needs no rate at all.
+7. In some workspaces each ledger's rates come from its own currency's
+   central bank. There `get_fx_rate` takes the ledger as `entity`, and
+   its answer carries `ledger_source` and `approximation`. An AUD
+   ledger's rates come from the Reserve Bank of Australia; a USD
+   ledger's come from the Federal Reserve's H.10, which is weekly, so a
+   print up to eight business days old is not stale there. Cite the
+   bank the answer names, e.g. `USD 1,250.00 at AUD/USD 0.6480 (Reserve
+   Bank of Australia, 2026-12-23)`. When `approximation` is true, the
+   ledger's currency has no bank of its own in Qunei yet (a GBP ledger,
+   for now), or its bank had no rate for that pair, so the rate was
+   worked out from the RBNZ's prints against NZD. `approximation_note`
+   says which. In that case, always write `approximate` into the
+   memo, e.g. `USD 400.00 at USD/GBP 0.78170 (RBNZ via NZD, approximate,
+   2026-12-23)`, and tell the human when the amount matters. There the
+   ledger's bank may print currencies the RBNZ does not (the tool's
+   description lists each bank's), so rule 6's list is not the limit: ask
+   the tool first, and ask the human only when it refuses. An answer with
+   no `approximation` key is the RBNZ's, and rules 1 to 6 cover it.
 
 ## 12. Draft-only and read-only connections
 
@@ -517,7 +535,11 @@ bookkeeper would.
     Record each credit note once: a second one under the same reference
     is refused. The tool takes no `source`, so a credit note read from
     the inbox stays listed there as unhandled after it is drafted. That
-    is expected: never record it again to clear the inbox.
+    is expected: never record it again to clear the inbox. A person can
+    also record one themselves on the Payments page with "Record a
+    credit note", which stages the same one draft. So before recording a
+    credit note a person mentions, look in `list_drafts` and
+    `list_payables` for that supplier's credit under that reference.
 11. **Using a credit.** `list_payables` lists each supplier credit under
     `credits`, with its `kind` (`credit-note`; `overpaid`, a bill paid
     for more than it came to; or `moved`, a supplier credit carried over
@@ -547,7 +569,27 @@ bookkeeper would.
     draft: use it against the supplier's next bill (item 11), or ask them
     for it back. Never code the excess to an expense or as a second
     payment of the bill. A line that pays a saved batch is item 5's,
-    never this tool's.
+    never this tool's. Where Qunei's bank rules are on as well, Qunei
+    drafts this payment itself after a sync when the line names one open
+    bill (its number, the supplier's name, or the bank account saved for
+    the supplier) and pays exactly what that bill still owes: the draft's
+    `why` says "Pays bill [ref] from [supplier] in full". Check
+    `get_feed_items` for the line's `draft` before recording it, and
+    never record it a second time. A line that names a bill by its
+    number or the supplier's saved account but pays another amount, or
+    went to another account than the supplier's, is left for you: ask
+    the human whether it is a part payment, an overpayment or more than
+    one bill, then record it with this tool as they say. For a bill
+    entered in another currency (its memo names the rate), the difference
+    is usually the exchange rate's: follow item 15 instead of this tool.
+    A line naming a bill already paid is left too, and this tool refuses it
+    (`payments.not-owed`): ask the human. If it paid the bill a second
+    time, the supplier owes it back: stage it on the payable tagged with
+    the supplier and `credit:[bill]-overpaid`, as an overpayment's excess
+    is kept. A line naming a bill a waiting draft already pays: have the
+    human review that draft on the Drafts page first. A line naming a
+    bill in a saved batch is item 5's. Never code any of these lines to
+    an expense: the bill already booked the cost.
 13. **Repeating bills.** For a bill that comes on a fixed rhythm (rent, a
     software subscription, a lease), set it up once with
     `add_repeating_bill`: the `supplier`; a short `reference` (each
@@ -594,8 +636,75 @@ bookkeeper would.
     batch page and send it themselves. Only a subscribed or comped
     workspace emails suppliers. The tool needs a full-access connection,
     and Qunei's own assistant does not have it: there, point the person
-    to the batch page. Expense claims have no remittance advice, and
-    Qunei never sends one on its own.
+    to the batch page. The batch page also offers each person the batch
+    repays expense claims their own advice, emailed to their address in
+    the workspace; `send_remittance_advice` never emails them, so point
+    the person to the batch page for those. Qunei never sends an advice
+    on its own.
+15. **Bills a person enters.** Where payments are switched on, a person
+    can enter a bill on the Payments page themselves ("Enter a bill"),
+    or open a PDF or photo waiting in the ledger's inbox there ("Draft a
+    bill"), which fills the form with what Qunei could read from the
+    PDF's labels for them to check. Either way the bill is one draft
+    shaped as item 1 shows, waiting on the Drafts page, and one drafted
+    from the inbox carries that item's `inbox:` source and its `doc:`,
+    so `list_inbox_items` reports the item handled. Before you stage a
+    bill, look for the same supplier and bill number in `list_drafts`
+    and `list_payables`, and never stage one a person has already
+    drafted. The page refuses a bill number the supplier has used
+    already, in the books or waiting; treat a second one the same way
+    and ask the human whether the document is a copy. A document the
+    page could not read (a scan, a photo, a layout without labels) stays
+    in the inbox for you to read and stage (qunei-intake §6).
+    The form also takes a bill in another currency: the person types the
+    amounts as the bill shows them, and Qunei converts each line at the
+    rate for the bill's date that `get_fx_rate` gives for that ledger (the
+    RBNZ's, or where §11 rule 7 applies the ledger's own central bank's),
+    as §11 has you do, writing the foreign total, the rate, its date and
+    its source into the memo (`USD 557.50 at NZD/USD 0.5 (RBNZ,
+    2026-12-04)`, `approximate` added when the RBNZ stood in for the
+    ledger's own bank or for a ledger with none (a GBP ledger, for now),
+    `stale` when they chose to use an old rate). Such a bill's lines carry no tax code unless the person chose
+    one. When it is paid, the bank line in the ledger's currency will
+    rarely equal the bill: stage the payment yourself with `stage_drafts`,
+    the payable debited by what the bill owes (tagged with its supplier and
+    `bill:`), the bank credited by what left it, and the difference on the
+    ledger's exchange gains or losses account (ask the human which account
+    that is if the chart has none), with `source: "akahu:[akahu_id]"` from
+    the feed item, as item 12 does, so the bank line counts as coded and is
+    never recorded twice.
+16. **Purchase orders.** Where purchase orders are switched on as well,
+    a ledger set up for payments can keep orders to its suppliers,
+    numbered `PO-1`, `PO-2` and so on, never reused. An order is a
+    document, like a quote: it never touches the books, and no report or
+    GST return counts it. `draft_purchase_order` drafts one: the
+    `supplier`, and its `lines`, each a `description`, a `qty`, a `unit`
+    price including GST, the expense or asset `account` its bill will be
+    on and, optionally, a `tax` code (left out, the account's own;
+    `none` for none), with an optional `date`, `deliver_by`, `deliver_to`
+    and `memo`. Ask the human for each of these; never guess a price.
+    `update_purchase_order` changes an order only until it is sent. No
+    tool sends an order: a person emails it, or saves its PDF, from the
+    Payments page. `list_purchase_orders` and `get_purchase_order` show
+    each order's total, what approved bills tagged with it come to
+    (`billed`) and what is `left_to_bill`. When a supplier's bill names
+    an open order of theirs (a "PO number" or "Your order" on it), add
+    `po:[number]` to the bill's Accounts Payable line, beside `supplier:`
+    and `bill:`. The `po` tag is declared when the ledger's first order
+    is drafted.
+
+        Liabilities:Accounts-Payable  -460.00  supplier:patel-plumbing bill:4471 po:PO-3
+
+    One order can take several bills (a part delivery), and once its
+    approved bills come to its total it shows as complete.
+    `mark_purchase_order` closes one by hand (`complete` when nothing
+    more will come, `cancelled` when it will not be filled) or reopens
+    it (`open`), only when the person says so. A bill that names an
+    order of another supplier, or one closed or billed in full, is a
+    question for the human: check `list_purchase_orders` first, and tag
+    nothing until they answer. On the Payments page a person can also
+    make a bill from an order ("Make a bill"), which fills the bill form
+    from the order's lines for them to check against the bill.
 
 ## 16. Repeating journals
 

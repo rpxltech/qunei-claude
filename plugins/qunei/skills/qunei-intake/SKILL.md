@@ -151,6 +151,10 @@ dismisses a second copy of a pay run already recorded.
    that pays it arrives, that is a separate entry, and if the bill was
    in a saved payment batch Qunei drafts that entry itself. A
    receipt for something already paid stays an ordinary expense.
+   A person may have drafted the bill already with "Draft a bill" on
+   the Payments page (qunei-bookkeeping §15 item 15): that draft carries
+   the item's `inbox:` source, so the item is handled and you stage
+   nothing for it.
 5. Once an entry carries an `inbox:` source, `list_inbox_items`
    reports that item handled — status is a live join against posted
    sources, not a flag anything clears by hand.
