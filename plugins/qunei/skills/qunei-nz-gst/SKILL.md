@@ -84,7 +84,13 @@ are already in effect — read that first if you haven't.
    previews that period's full return: all eleven boxes, the per-code
    breakdown, and every warning — on an open period (a live view of
    filing it today) or an already-filed one (a live recompute shown
-   beside what was actually filed).
+   beside what was actually filed). An entry and its reversal each count
+   on their own date, in the preview and when the return is filed, so
+   for the next return to file the boxes shown are the boxes it will
+   have. One exception: on the payments basis, where a supplier's bill
+   counts when it is paid, a payment of it that was reversed counts in
+   no return. If the payment's period was already filed, the next
+   return takes it back as a late claim (§4).
 3. Clear EVERY warning before filing — each one names something worth
    understanding, not always something broken:
    - `untagged-pl` — a P&L posting with no `tax` tag at all: genuinely
@@ -151,6 +157,43 @@ are already in effect — read that first if you haven't.
      line, while the return works it per grouped revenue posting, and
      takes the GST booked only when that is within a cent a posting):
      legitimate, not an error. Anything else, `amend_entry`.
+   - `reversed-in-another-period`: an entry dated in this period was
+     reversed on a date outside it. It still counts in this return, and
+     the reversal counts on its own date.
+   - `reverses-another-period`: a reversal dated in this period takes
+     out an entry from another one, so that entry comes off this return.
+     Neither of these two is a mistake to clear. Call `get_entry` on the
+     sample for its date and amount, then `get_entry` on the entry its
+     `chain` names for the other date, and tell the human what was
+     cancelled or corrected and which return each half is in. Where
+     `amend_entry` replaced it, the corrected entry goes by its own
+     date, and is on a return only if it has a GST code. Otherwise ask
+     whether it was a real sale, purchase or payment cancelled later. If
+     the entry was never real, say that it is in one return and off
+     another, and have them check with their accountant before filing.
+   An entry that has been reversed already cannot be amended. When
+   another warning names one, leave it and say what became of the entry.
+   Which date a correction takes: `reverse_entry` asks for one. A sale,
+   purchase or payment that really happened and fell through later is
+   reversed on the day it was cancelled or bounced. An entry that was a
+   mistake is reversed on the entry's own date, so that no return still
+   to be filed counts it. If that period's return is already filed, the
+   filed return keeps the mistake and the next one takes it off as a
+   late claim (§4). `amend_entry` uses the entry's own date by itself,
+   or the replacement's date when that day is in a closed period, and
+   gives the one it used as `reversal_date`.
+   `void_invoice` is always dated today. Where an invoiced order was
+   cancelled in an earlier GST period, credit it instead:
+   `create_credit_note` with the day it was cancelled as `date`, then
+   `issue_invoice`.
+   Qunei knows only the returns filed in it. Where an earlier period's
+   return was filed some other way, a correction dated in that period
+   reaches no return still to be filed, and the old figure is never
+   taken off. (A ledger moved from Xero by Qunei is the exception: its
+   corrections are carried as late claims.) Ask the human, and on their
+   yes close those days with `close_period` first (qunei-bookkeeping
+   §14). The correction then takes an open date, and the old figure
+   comes off the return for that date.
    Bills and the payments basis: when the ledger has been set up for
    payments (`configure_payments`), a bill's GST counts when the bill
    is paid, in proportion to what is paid (half the bill paid, half its
@@ -190,9 +233,11 @@ are already in effect — read that first if you haven't.
    outstanding late claims (§4), and pins a new version of that
    period's return document — always at the entity's configured basis;
    there is no basis override on this call, unlike the preview (§6).
-7. File the identical eleven boxes in myIR — this tool pins the
-   ledger's own record of the return, it doesn't transmit anything to
-   Inland Revenue itself.
+7. Copy the eleven boxes into myIR from the answer `file_gst_return`
+   gives (`filed.boxes`), not from an earlier preview: anything recorded
+   between the two is in the saved return and not in the preview. The
+   tool keeps the ledger's own record of the return, it doesn't transmit
+   anything to Inland Revenue itself.
 8. When IRD later settles (pays out a refund, or takes payment), code
    that movement to the GST liability account, untagged — never a
    fresh `tax` tag, per §2.3. That's the amount §3.3's

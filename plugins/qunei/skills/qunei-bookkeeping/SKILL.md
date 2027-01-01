@@ -48,7 +48,12 @@ bookkeeper would.
    the mistake, and never by re-posting the transaction from scratch.
 2. `amend_entry` posts the target's exact negation plus your replacement,
    atomically, in the entry's original layer — one call does the whole
-   correction.
+   correction. The negation is dated on the original entry's own day, so
+   over any dates only the replacement counts (qunei-nz-gst §3 covers a
+   day whose GST return was already filed). `reverse_entry` asks you
+   for the date. Use the day it was cancelled or bounced for a sale,
+   purchase or payment that really happened, and the entry's own date
+   for an entry that was a mistake.
 3. `amend_entry` and `reverse_entry` are always allowed regardless of
    posting policy. That is exactly why they are reserved for genuine
    corrections to entries that already exist — not used as a back door
@@ -400,9 +405,9 @@ bookkeeper would.
    or have the period unlocked.
 3. To correct an entry inside the locked period, use §3's tools with a
    date in an open period: `reverse_entry` with an open `date`, or
-   `amend_entry` with a replacement dated in an open period. The entry
-   being corrected may sit anywhere; only the new entries need an open
-   date.
+   `amend_entry` with a replacement dated in an open period (its negation
+   then takes the replacement's date). The entry being corrected may sit
+   anywhere; only the new entries need an open date.
 4. Never look for another way in, and never ask the human for a
    workaround. Only a person can unlock, on the ledger's Period lock page
    in Qunei, with a reason. Say so, and leave it to them.
@@ -463,10 +468,12 @@ bookkeeper would.
    be matched. If you code such a line yourself, the bill stays open
    and the next batch can pay it a second time.
 6. A payment the bank bounces is undone with `reverse_entry` on the
-   payment entry, never by crediting the bill again by hand. A bill
-   that `list_payables` flags is fixed with `amend_entry` (§3).
+   payment entry, dated the day it bounced, never by crediting the bill
+   again by hand. A bill that `list_payables` flags is fixed with
+   `amend_entry` (§3).
 7. On the GST return, a bill's GST on the payments basis counts when the
-   bill is paid (qunei-nz-gst §3). Do not move GST by hand to match.
+   bill is paid (qunei-nz-gst §3), and a payment that was reversed
+   counts in none. Do not move GST by hand to match.
 8. Items 9 to 14 are for a ledger set up for payments, and their tools
    are offered only where payments are switched on for the workspace.
    `record_supplier_credit`, `apply_supplier_credit` and
