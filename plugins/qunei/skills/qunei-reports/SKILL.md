@@ -432,8 +432,14 @@ it renders what the query tools return, this session, every time.
    produced these bytes, `brand` and `brand_version` which kit; each
    pair reads `"default"` with a null version until the ledger has
    written one of its own.
-3. Deliver it as written. Save the `html` to a file next to the books,
-   or publish it as an Artifact when the client supports one (§11.3).
+3. Deliver it as written, in the first way this client offers (§11.3):
+   publish the `html` as an Artifact when the client supports one;
+   otherwise save it as an HTML file where this session can write
+   files, next to the books when they are local; otherwise, with
+   neither, give the figures as a markdown table in the chat (§3) and
+   point the person to "Finished documents" on the ledger's Reports
+   page in Qunei, which opens the same finished statement from the
+   books as they stand, ready to print.
    PDF is the browser's own print dialogue — Print, then Save as PDF:
    the shipped chrome carries `@page` and page-break rules for exactly
    that, and there is no PDF tool on this server.
@@ -449,8 +455,9 @@ it renders what the query tools return, this session, every time.
    - `profit_and_loss` — `from` and `to` (both required), `book`,
      `view`, `as_at`, `compare`, `tags` (§13.9).
    - `balance_sheet` — `at` (required), `book`, `view`, `as_at`,
-     `compare`.
-   - `trial_balance` — `at` (required), `from`, `book`, `view`, `as_at`.
+     `compare`, `tags` (§13.9).
+   - `trial_balance` — `at` (required), `from`, `book`, `view`, `as_at`,
+     `tags` (§13.9).
    - `aged_receivables` — `at` (defaults to today), `customer`.
    - `budget_variance` — `budget` (required), `from` and `to` (default
      to the budget's whole span), `book`, `view`, `as_at`.
@@ -744,7 +751,11 @@ it renders what the query tools return, this session, every time.
    restated as comma-separated rows, no client skill required.
 3. **A statement to print or send** is §8's rendered document. When the
    client supports Artifacts, publish its `html` exactly as returned;
-   otherwise save it next to the books. Never lay a statement out
+   otherwise save it as an HTML file, next to the books when they are
+   local. A client with neither, no artifacts and no way to write a
+   file, gets the figures as a markdown table in the chat (§3), and
+   the person gets the printable statement from "Finished documents"
+   on the ledger's Reports page in Qunei. Never lay a statement out
    yourself: the ledger's report template and brand kit are how its
    statements look, and a page you lay out yourself looks like nothing
    the human set up.
@@ -919,9 +930,21 @@ dashboard is offered the same choice on the page itself.
    hold: deliver it as written.
 9. **A fund with no budget** is reported with `profit_and_loss` and
    `tags`, such as `{ "fund": "lotteries-2026" }`: only postings carrying
-   every tag count, and the response names the tags. `render_report`
-   takes the same `tags` for a `profit_and_loss`, and its basis line
-   names them, so the page can never be read as the whole ledger's.
+   every tag count, and the response names the tags. `balance_sheet` and
+   `trial_balance` take the same `tags` for what the fund holds and owes.
+   `render_report` takes `tags` for all three, and its basis line names
+   them, so the page can never be read as the whole ledger's. A tag sits
+   on a posting, so a fund's balance sheet or trial balance balances only
+   when the tagged lines of each entry add up to zero: in practice, every
+   line of the entry carries the tag, the bank line and the GST line as
+   well as the income or expense line. When `balanced` is false, say the
+   fund's figures do not balance and by how much (the balance sheet's
+   `difference`, total assets less total liabilities and total equity,
+   with its `comparative` when compared; the trial balance's footing
+   totals, which may disagree in the opening or movement columns rather
+   than the closing ones), never present them as balanced, and offer to
+   add the tag to the untagged lines of the entries concerned
+   (`amend_entry`). The rendered document says so too.
 10. **Accountability reports.** To a board: `budget_variance` for the
     year's budget, month by month or year to date. To a funder: the
     grant's own budget, with its `filter`, rendered over the grant's

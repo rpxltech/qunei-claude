@@ -60,13 +60,21 @@ way, with `get_feed_items` — everything else in this skill exists for
    (every PDF, and any oversized file — the original file only).
 2. For `"none"`, fetch the bytes yourself and read them: save the
    original file, named with the item's ulid, then read the saved file with
-   whatever this session's host gives you to read a file with — Claude
-   Code's file tools, Cowork's file viewer, whichever one this session
-   is actually running in. Both hosts work the same two-step way.
-3. The original file's signed address is always present, even when the bytes also came
+   whatever this session's host gives you to read a file with: a file
+   tool, a file viewer or a sandbox, whichever one this session is
+   actually running in. Every such host works the same two-step way.
+3. When this session has no way to save or read a file, never guess
+   what the file says from its name, its sender or its subject. Ask
+   the human to attach the same file to their next message: they
+   uploaded it or emailed it in, so they usually have it to hand. If
+   they do not, give them the original file's signed address, to them
+   alone, so they can save the file and attach it; it stops working
+   ten minutes after it was issued (§11). Read what they attach, then
+   carry on from §4.
+4. The original file's signed address is always present, even when the bytes also came
    back inline — useful if the human wants the original file, not just
    what you read from it.
-4. An email item also carries `attachment_index` (1, 2 and so on for
+5. An email item also carries `attachment_index` (1, 2 and so on for
    its attachments, and 0 when the item is the email's own text
    because nothing was attached), `spam_score` (SpamAssassin's score
    as Postmark read it: at 5 or more, ask the human before coding

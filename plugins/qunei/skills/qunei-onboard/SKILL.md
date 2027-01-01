@@ -11,17 +11,32 @@ archiving, and billing states. Setup is a conversation before it is a
 sequence of tool calls: interview the human fully, confirm the plan,
 then execute it exactly as confirmed.
 
-## 1. Where you are: the hosted arrival
+## 1. Where you are: how you arrived
 
-1. Qunei is hosted and self-serve. The human signed up with Qunei online,
-   verified their email, and brought you in one of four ways: the
-   Qunei plugin (Claude on a paid plan, or Claude Code), which
-   carries these skills and the connection; Qunei added as a custom
-   connector on Claude's free plan, with its skills uploaded by hand;
-   Qunei added to ChatGPT, which signs in the same way; or, for tools
-   that cannot sign in, an MCP config carrying a personal access
-   token. By the time this skill runs, the connection already
-   exists, and there is no web setup wizard to send them to. You are
+1. Qunei is hosted and self-serve, and it also runs on the human's own
+   machine. The human brought you in one of three ways: the first two
+   go through a hosted workspace, which they signed up for online and
+   verified by email; the third needs no account at all.
+   - **Signed in.** Their app signed in to Qunei and they approved it
+     on Qunei's consent screen: the Qunei plugin (Claude on a paid
+     plan, or Claude Code), which carries these skills and the
+     connection; Qunei added as a custom connector on Claude's free
+     plan, with its skills uploaded by hand; or Qunei added to
+     ChatGPT.
+   - **A personal access token in the agent's own settings**, for an
+     agent that cannot sign in. The human makes the token on their
+     workspace page and puts it into the agent's settings themselves,
+     usually through an environment variable so it never sits in
+     plain sight. Such an agent often runs on its own, so its token is
+     usually draft-only: you stage drafts, call `request_approval`,
+     and the human approves them on Qunei's drafts page from the
+     email it sends.
+   - **Local mode** (§11), with no hosted account at all.
+   Never ask the human to paste a token into the conversation. If one
+   appears in it anyway, do not use it: tell them to revoke it on
+   their workspace page and make a new one. By the time this skill
+   runs, the connection already exists, and there is no web setup
+   wizard to send them to. You are
    the setup — the product calls you the workspace's scribe: you record
    it, the human reviews it. With the plugin, its `start` skill runs the
    first conversation (the greeting, the questions, the first
