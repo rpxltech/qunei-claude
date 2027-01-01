@@ -116,7 +116,15 @@ assumes qunei-bookkeeping's session rules are in effect.
    `ppe-buildings`, `ppe-vehicles`, `ppe-furniture`,
    `ppe-office-equipment`, `ppe-computers`, `ppe-machinery`, or `ppe`
    for any other), and each accumulated depreciation account to its
-   asset's class: Tier 3's Note 5 moves each class from opening to
+   asset's class. On a ledger where the fixed asset tools are listed,
+   `configure_fixed_assets` maps the accounts it creates for you, leaving
+   any mapping already there alone: the cost and accumulated depreciation
+   accounts to their class, Depreciation and Loss on disposal to other
+   expenses, Gain on disposal to other revenue, and Asset sale proceeds
+   to `ppe-proceeds`, which reports in other revenue and shows its cash
+   as "Sale of property, plant and equipment". The register depreciates a
+   charity by useful life and residual value (qunei-bookkeeping §18), and
+   Tier 4 keeps no register. Tier 3's Note 5 moves each class from opening to
    closing, and Tier 4's significant assets name land and buildings and
    vehicles. A revaluation reserve is `ppe-revaluation-reserve` or
    `investment-revaluation-reserve`; money set aside for a purpose is

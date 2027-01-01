@@ -51,6 +51,13 @@ their own) and approves the drafts.
    never straight to income, since the invoice's own issuing entry
    already recognized that revenue. See qunei-invoicing for what happens
    next once it's tagged this way.
+5. On a ledger where the fixed asset tools are listed, a purchase coded
+   to a fixed asset cost account (such as
+   Assets:Computer-Equipment) is a candidate for the register. Do not stop the batch for
+   it. After approval, offer in one line to register it with
+   `add_fixed_asset`, and ask about anything the rate or the tax rules
+   depend on (qunei-bookkeeping §18). Never guess a rate. A purchase of
+   1,000.00 or less is the person's call.
 
 ## 4. GST- and VAT-registered entities: net + tax split
 

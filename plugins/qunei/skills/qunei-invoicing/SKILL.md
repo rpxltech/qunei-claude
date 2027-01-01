@@ -464,7 +464,8 @@ are not available there yet: draft each invoice as §2 does.
    stay as they are. Turning automatic sending off stops every send at
    once: each `email` invoice then waits as a draft. The same invoice for
    the same customer twice is refused (`schedules.duplicate`).
-   `list_schedules` and `end_schedule` are for repeating bills only.
+   `list_schedules` and `end_schedule` are for repeating bills and
+   journals, never repeating invoices.
 
 ## 11. Reminders and customer statements
 

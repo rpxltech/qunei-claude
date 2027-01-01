@@ -255,6 +255,60 @@ bookkeeper would.
 6. A read-only connection answers questions from the query tools and
    changes nothing.
 
+## 12b. Approval rules
+
+1. A ledger can have approval rules, where approval rules are switched
+   on for the workspace. A rule says that some drafts (over an amount,
+   posting to an account, from a supplier, from a supplier new to the
+   books, from a source, or of a kind: bill, expense claim, bank line or
+   other) need a particular person to approve them, or anyone but
+   whoever drafted them. The briefing lists the ledger's rules under
+   `approval_rules`, each as a plain sentence. Rules only ever add a
+   check; none makes approval easier.
+2. `list_drafts` marks each draft a rule applies to with `waiting_on`
+   (the rule and what it needs), `can_approve` (who can) and
+   `you_can_approve` (whether the person behind your connection can).
+   Tell the human which drafts wait on someone else, and who. Never offer
+   to approve a draft marked `you_can_approve: false`. A draft Qunei made
+   from a bank rule, a repeating bill or journal, or a spread counts the
+   person who set that up as its drafter, so under a rule that needs a
+   second person someone else must approve it. `list_drafts` names them in `counts_as_drafter`
+   (`person`, and `set_up`, such as "bank rule R7"). `person: null` means
+   Qunei cannot tell who set it up, so nobody can be the second person:
+   tell the human, who can change the draft (whoever changes it becomes
+   its drafter) or discard it.
+3. `approve_drafts` refuses the whole batch with `approval.rule-unmet`
+   when any draft in it needs someone else, and posts nothing. Approve
+   the drafts you can on their own, and call `request_approval` for the
+   rest. Never stage a draft again with a different amount, account,
+   supplier or kind to get past a rule, and never split one into smaller
+   drafts to get under an amount. That defeats the check the rule exists
+   for.
+4. `post_entries` and `amend_entry` refuse an entry a rule applies to
+   with `approval.stage-first`, unless the person behind your connection
+   meets every such rule alone. Stage it with `stage_drafts` instead.
+   Under a rule that needs a second person, nobody posts directly, the
+   billing owner included. `run_depreciation` and `dispose_fixed_asset`
+   are not refused: they stage their own entries as drafts instead
+   (`staged: true`, with a warning that says why), so call
+   `request_approval` next. Never stage those entries by hand.
+5. `request_approval` emails the people who can approve the waiting
+   drafts under the rules and names them in `emailed_to`. For a draft no
+   rule applies to, it emails the person behind your connection, as
+   before. `approval.nobody-can-approve` means nobody in the workspace
+   meets a rule: tell the human, since only they can fix it (give
+   someone access to the ledger, or have the billing owner remove the
+   rule).
+6. Call `configure_approval_rules` only when the human asks for a rule
+   in plain words, and read the rule back to them as the sentence the
+   tool returns. You can add rules but never remove one: only the
+   workspace's billing owner removes a rule, on the ledger's Approval
+   rules page in Qunei. Read out any `warnings`, such as a rule that
+   needs a second person in a ledger only one person can approve.
+7. `approval_rules: "unreadable"` means the rules could not be read, and
+   no draft can be approved until they are repaired. Tell the human;
+   nothing a tool call does will fix it.
+
 ## 13. Expense claims
 
 1. People spend their own money for a ledger and claim it back. A member
@@ -535,6 +589,193 @@ bookkeeper would.
     and Qunei's own assistant does not have it: there, point the person
     to the batch page. Expense claims have no remittance advice, and
     Qunei never sends one on its own.
+
+## 16. Repeating journals
+
+When `add_repeating_journal` is not among your tools, repeating journals
+are not switched on for this workspace: stage each entry with
+`stage_drafts` when it falls due, as usual.
+
+1. For an entry that comes on a fixed rhythm and is not a bill or an
+   invoice (monthly depreciation, an accrual, a standing transfer between
+   two accounts), set it up once with `add_repeating_journal`: a
+   one-line `memo`; how often (`every`: `week`, `fortnight`, `month`,
+   `quarter` or `year`); the first journal's date (`starts`, today or
+   later) and an optional last date (`ends`); an optional `layer` (left
+   out, base); and the `lines`, at least two, in the ledger's currency,
+   debits positive and credits negative, which must balance. Ask the
+   human for every one of these, the amounts included; never guess them,
+   and never guess an account name (§2). Where the fixed asset tools are
+   listed, a registered asset's depreciation comes from
+   `run_depreciation` (§18), never from a repeating journal too, which
+   would count it twice.
+2. Each morning Qunei drafts the journals that fell due, each with your
+   memo followed by its date, and a person approves each one on the
+   Drafts page, as any draft. Qunei never posts one on its own, whatever
+   the ledger's posting policy. A start of today drafts today's journal at
+   once. A month with no such day (the 31st) uses its last day.
+3. A repeating journal's lines carry no `invoice`, `customer`, `bill`,
+   `supplier`, `credit`, `batch`, `due` or `claimant` tag: those belong to
+   the invoicing, payables and expense claims tools, which keep their own
+   records. Use `add_repeating_invoice` or `add_repeating_bill` for those.
+4. `list_schedules` shows each repeating journal with its id (such as
+   `S1`), its status, the next date one will be drafted and the last date
+   one was, beside any repeating bills when payments are on. A repeating
+   journal cannot be changed: to change its amount or accounts, stop it
+   with `end_schedule` (its id, and the human's reason in their words)
+   and set up a new one from the old one's next date (read it from
+   `list_schedules` before stopping), so no journal is drafted twice.
+   Stopping it drafts nothing more, and the drafts it already made stay
+   for a person to approve or discard; a person can also stop one with
+   Stop on the ledger's Repeating journals page. A discarded draft is
+   never made again.
+5. A journal dated in a locked period (§14) is skipped, and one that
+   cannot be drafted (an account archived since, say) is tried again each
+   morning until it can be or the repeating journal is stopped. The same
+   journal twice is refused (`schedules.duplicate`).
+6. On a draft-only connection `add_repeating_journal` and `end_schedule`
+   still work (§12), since each journal is only ever a draft.
+
+## 17. Spreading income and costs over months
+
+When `add_spread` is not among your tools, spreads are not switched on for
+this workspace: stage the move and each month's journal with
+`stage_drafts` as usual.
+
+1. Income received in advance (an annual subscription invoiced up front)
+   or a cost paid in advance (a year's insurance, a licence) belongs to
+   the months it covers. Set it up once with `add_spread`: the source
+   (`invoice` with its number, `bill` with its `supplier`, or `entry` with
+   its id) and `line` (its place, from 1, needed for a bill or an entry
+   and for an invoice with more than one line); the period, `months` (each
+   calendar month the same share) or `ends` (the last day of the service,
+   each month its share of the days), and `starts` (the first day of the
+   service; left out, the source's date); and optionally `amount`, to
+   spread part of the line, and a `memo`. Ask the human for the period and
+   the accounts; never guess them (§2).
+2. For a line coded to income or an expense, which every invoice line is,
+   name `holding`: the balance sheet account that keeps what is not yet
+   earned (a liability, such as Liabilities:Income-in-Advance) or used (an
+   asset, such as Assets:Prepayments). Qunei stages one journal moving the
+   line's amount, excluding GST, there, dated with the source. For a line
+   already in such an account (a bill coded to prepayments, an opening
+   balance), name `to`: the income or expense account each month's share
+   goes to, and there is no move. If the holding account is not in the
+   chart, add it first with `add_account`, once the human agrees. Ask the
+   human to approve the move before the first release.
+3. At each month end Qunei drafts that month's release, for a person to
+   approve on the Drafts page; nothing is in the books until they do. The
+   months add up to the total to the cent. A spread set up late catches up
+   the months already gone in its first release, at this month's end, and
+   a locked month (§14) is never written to. The move and the releases
+   carry no GST code: the invoice or bill accounted for the GST.
+4. `list_schedules` shows each spread with its total, `released`,
+   `waiting` and `remaining`, the move's state and `needs_person`. If the
+   invoice is voided or credited, the bill gets a supplier credit, the
+   entry is reversed or the move is discarded, Qunei stops drafting its
+   releases and says so there and in the briefing. Tell the human and let
+   them decide: stop it with `end_schedule`, then a journal for what is
+   left, or a new spread of what is left. The move already took the line
+   to the holding account, so `add_spread` refuses to move it again
+   (`spread.already-moved`) and names the move's line to spread from
+   instead: `entry` and `line` as it says, `to`, and `amount`. Never draft
+   a correcting journal on your own.
+5. One line is spread by one running spread at a time
+   (`schedules.duplicate`). A spread cannot be changed: stop it with
+   `end_schedule` and set up a new one for what remains.
+6. On a draft-only connection `add_spread` still works (§12), since the
+   move and the releases are only ever drafts.
+
+## 18. Fixed assets
+
+On a ledger where the fixed asset tools are listed, a fixed asset is
+something the business keeps and uses for more than a year, and its cost
+is spread over its life as depreciation instead of landing in one month's
+expenses. An assistant without these tools ignores this section.
+
+1. **Set up once.** `configure_fixed_assets` adds the accounts and the
+   asset classes the ledger needs (`classes`), and `accounting_book: true`
+   keeps a second book beside the tax book for a business whose accounts
+   depreciate differently from its tax return (it stays on once on). It
+   only ever adds, and it is for New Zealand dollar ledgers only. A
+   charity ledger keeps one book under accounting rules and has no second
+   book.
+2. **What to register.** Offer to register an asset when it cost more
+   than 1,000.00 (GST excluded where the ledger is registered for GST). Ask whether other items were bought
+   together from the same supplier at the same rate, because IRD counts
+   those as one group when it tests the 1,000.00 limit. That is the
+   person's call, not yours. An item of 1,000.00 or less can be written
+   off in full, but only on a business's tax rules and only as the person
+   decides.
+3. **Never guess a rate.** Pass `rate_key` from the built-in IR265 list
+   (`laptop`, `car`, `van-or-ute`, `office-furniture`, `heat-pump` and so
+   on; each is one line of IRD's table), or a `rate` from IRD's rate finder
+   with its `rate_source`, and ask the person when neither fits. `add_fixed_asset` and `update_fixed_asset` change the
+   register only and post nothing, so a draft-access connection can use
+   them. An asset added by mistake is taken out with
+   `update_fixed_asset` and `withdraw: true`, before anything is posted
+   for it.
+4. **Investment Boost.** The 20% extra deduction needs the asset to be new,
+   or new to New Zealand, and in use from 22 May 2025. Ask the person
+   both questions. Never assume yes. It is refused for a write-off asset
+   and for an earlier date.
+5. **Private use.** An asset used partly for private purposes carries a
+   business-use percentage. Ask what share is for the business. Only that
+   share is deductible, and the percentage can change from a given month.
+6. **Land and buildings.** Land is not depreciated. A building is at 0%
+   for tax from the 2024-25 year. Fit-out inside a building is
+   depreciated, so register it as its own asset.
+7. **Charities.** A charity ledger depreciates by a useful life (`life_months`)
+   and a residual value (`residual`) instead of IRD's rates. Ask for both. Never offer
+   a tax rate or Investment Boost to a charity. A Tier 4 charity reports
+   on cash and keeps no register.
+8. **Moving from Xero.** Carry each asset over at the conversion date with
+   its values to date (`carried`: a business gives `as_at`,
+   `tax_to_date` and `tax_in_year`; a charity gives `as_at` and
+   `accounting_to_date`), not as a new purchase at today's cost. Take the figures from the old fixed asset register, and ask the
+   person for them when the export does not show them.
+9. **Month end.** Run `run_depreciation` with `through` set to each month
+   end (YYYY-MM, never later than this month). A second run through the
+   same month changes nothing, so a missed month is caught up by the next
+   run. Check `list_fixed_assets` first: `latest_run` is the latest month
+   depreciation has been posted up to (never call it "the last run"),
+   `oldest_month_due` is the earliest month a run would still post
+   something for, and the briefing's `fixed_assets` section says "Depreciation
+   is due: run run_depreciation through YYYY-MM." when a run is owed.
+   A run is refused while a draft from the register is waiting: have the
+   person approve or discard it first, or the same months would post twice.
+   A run through a locked month is refused, and its hint names the first
+   open month: run through that month instead, which catches up the rest.
+10. **Read the warnings.** A run can leave an asset out because its books
+    already hold depreciation dated after the run's month, and says which in
+    `warnings`. Pass those warnings on to the person as they are. Never run
+    later months to "fix" it, and never post a correcting entry by hand.
+11. **Selling an asset.** Code the sale money to Asset sale proceeds
+    (Income:Asset-Sale-Proceeds), with its GST, where it arrives: a bank
+    line, an invoice or a bill credit. Then call `dispose_fixed_asset` with
+    the date, the reason and `proceeds`, which moves the money out of that
+    account and works out the gain or loss. `proceeds` is the price
+    without GST, the amount that lands in Asset sale proceeds, never the
+    GST-inclusive bank amount. Pass `proceeds_account` when the sale was
+    coded to a different income account. Leave `proceeds` out for an
+    asset that was scrapped, lost, stolen or destroyed. Report the result
+    it returns (recovered, loss, capital, gain) in plain words, and leave
+    the tax treatment to the person's accountant.
+12. **Undo.** A run or a disposal posts straight into the books on a
+    full-access connection, and each entry it makes is undone with
+    `reverse_entry`. A reversed disposal brings the asset back, and it can
+    be disposed of again. A draft-access connection gets the same entries
+    as drafts, and the person approves them on Qunei's page (§12).
+13. **Reading.** `list_fixed_assets` gives the register as at a day, with a
+    reconciliation against the balance sheet. Pass `year` instead for an
+    income year's schedule, the way an accountant reads it. Report any
+    difference it lists rather than explaining it away.
+14. **The register's tags are its own.** Never tag a line with `asset` or
+    `asset-year` by hand, in `stage_drafts`, `post_entries`, a
+    repeating journal or an amend: the register writes those tags on the
+    entries it posts, and a line tagged by hand can leave an asset out of
+    every run. To name the entry that bought an asset, pass that entry's
+    ulid as `purchase` to `add_fixed_asset` or `update_fixed_asset`.
 
 See qunei-conventions for how learned rules get recorded and consulted,
 qunei-onboard for setting up a new entity from scratch, qunei-nz-gst for
